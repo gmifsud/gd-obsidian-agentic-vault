@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEngineOutput, sessionSummary } from './lifecycle.js';
+import { parseEngineOutput, sessionSummary, browsingIdentity } from './lifecycle.js';
+
+test('duplicate Claude filenames in separate sources cannot share a React/detail identity', () => {
+  const a = {provider: 'claude', id: 'same-agent', sourcePath: 'store/a/same-agent.jsonl'};
+  const b = {...a, sourcePath: 'store/b/same-agent.jsonl'};
+  assert.notEqual(browsingIdentity(a), browsingIdentity(b));
+  assert.equal(browsingIdentity(a), browsingIdentity({...a}));
+});
 
 test('malformed or accidental log stdout cannot become HTTP success', () => {
   for (const stdout of ['saved.md', '{}', 'log\n{"ok":true,"result":{}}', '{"ok":true}']) {

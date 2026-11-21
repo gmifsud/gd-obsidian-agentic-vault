@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +7,12 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 const interpreter = path.resolve(directory, process.platform === 'win32'
   ? '../backend/venv/Scripts/python.exe' : '../backend/venv/bin/python');
 const script = path.resolve(directory, '../backend/lifecycle_service.py');
+
+export function browsingIdentity(session) {
+  const source = path.resolve(session.sourcePath);
+  return createHash('sha256').update(JSON.stringify([session.provider,
+    process.platform === 'win32' ? source.toLowerCase() : source, session.id])).digest('hex');
+}
 
 export function parseEngineOutput(stdout) {
   let payload;

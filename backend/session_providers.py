@@ -793,9 +793,14 @@ def scan_sessions(providers=None, provider_paths=None, vault_root=None) -> tuple
     return records, outcomes
 
 
-def find_session(provider: str, session_id: str, vault_root: Path, source_key: str | None = None) -> SessionTranscript:
+def find_session(provider: str, session_id: str, vault_root: Path, source_key: str | None = None,
+                 source_path: str | None = None, source_revision: str | None = None) -> SessionTranscript:
     records, outcomes = scan_sessions([provider], vault_root=vault_root)
     matches = [r for r in records if r.session_id == session_id and (not source_key or r.source_key == source_key)]
+    if source_path:
+        matches = [r for r in matches if os.path.normcase(str(Path(r.source_path).resolve())) == os.path.normcase(str(Path(source_path).resolve()))]
+    if source_revision:
+        matches = [r for r in matches if r.source_revision == source_revision]
     if len(matches) != 1:
         raise ValueError(f'Session missing or ambiguous: {provider}:{session_id}; outcomes={outcomes}')
     return read_session_transcript(matches[0])

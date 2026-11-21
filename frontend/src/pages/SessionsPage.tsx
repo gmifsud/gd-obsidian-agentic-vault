@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { KnowledgeDraft } from './KnowledgeDraft';
+import { matchesSession, sessionRowKey } from '../../sessionFilters.js';
 import {
   History, Search, RefreshCcw, MessageSquare, User, Bot, Wrench,
   ChevronRight, Clock, HardDrive, Filter, X, ExternalLink,
@@ -196,17 +197,17 @@ function SessionDetailView({ session, onClose }: { session: SessionSummary; onCl
   useEffect(() => {
     let active = true;
     setLoading(true); setDetail(null); setDetailError('');
-    fetchSessionDetail(session.provider, session.id, session.sourceKey).then(data => {
+    fetchSessionDetail(session.provider, session.id, session.sourceKey, 0, session.sourcePath).then(data => {
       if (!active) return;
       setDetail(data); setLoading(false);
       if (!data) setDetailError('Transcript could not be loaded. Check the source availability.');
     });
     return () => { active = false; };
-  }, [session.provider, session.id, session.sourceKey]);
+  }, [session.provider, session.id, session.sourceKey, session.sourcePath]);
 
   const loadMore = async () => {
     if (detail?.nextOffset == null) return;
-    const page = await fetchSessionDetail(session.provider, session.id, session.sourceKey, detail.nextOffset);
+    const page = await fetchSessionDetail(session.provider, session.id, session.sourceKey, detail.nextOffset, session.sourcePath);
     if (!page || page.record?.source_revision !== detail.record?.source_revision) {
       setDetailError('Source changed or read failed. Reopen the session before continuing.');
       return;
@@ -417,7 +418,7 @@ export function SessionsPage() {
         setSessions(data.sessions);
         setCursorAvailable(data.cursor_available);
         setTotalCount(data.total);
-        setScanMessage((data.outcomes || []).filter(o => o.status !== 'complete').map(o => `${o.provider}: ${o.error}`).join('; '));
+        setScanMessage((data.outcomes || []).filter(o => o.status !== 'complete').map(o => `${o.source || o.provider}: ${o.error || o.status}`).join('; '));
       }
       setLoading(false);
     });
@@ -434,13 +435,7 @@ export function SessionsPage() {
   // Filter & sort
   const filteredSessions = sessions
     .filter(s => activeProviders.has(s.provider))
-    .filter(s => {
-      if (!searchQuery) return true;
-      const q = searchQuery.toLowerCase();
-      return s.project.toLowerCase().includes(q) ||
-             s.id.toLowerCase().includes(q) ||
-             s.provider.toLowerCase().includes(q);
-    })
+    .filter(s => matchesSession(s, searchQuery))
     .sort((a, b) => {
       let cmp = 0;
       if (sortField === 'lastModified') {
@@ -496,11 +491,11 @@ export function SessionsPage() {
       {/* Provider Filter Bar */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <Filter className="w-4 h-4 text-[var(--color-text-muted)]" />
-        {(['codex'] as SessionProvider[]).map(p => {
+        {ALL_PROVIDERS.map(p => {
           const meta = PROVIDER_META[p];
           const isActive = activeProviders.has(p);
           const count = providerCounts[p] || 0;
-          const isDisabled = p === 'cursor' && !cursorAvailable;
+          const isDisabled = false;
 
           return (
             <button
@@ -515,7 +510,7 @@ export function SessionsPage() {
                 }
                 ${isDisabled ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-90 cursor-pointer'}
               `}
-              title={isDisabled ? 'better-sqlite3 not installed — Cursor sessions unavailable' : ''}
+              title={p === 'cursor' && !cursorAvailable ? 'Cursor source unavailable; see scan diagnostics' : `Filter ${meta.label} sessions`}
             >
               <span>{meta.icon}</span>
               <span>{meta.label}</span>
@@ -613,11 +608,11 @@ export function SessionsPage() {
             ) : (
               filteredSessions.map(session => {
                 const meta = PROVIDER_META[session.provider];
-                const isSelected = selectedSession?.id === session.id && selectedSession?.provider === session.provider && selectedSession?.sourceKey === session.sourceKey;
+                const isSelected = selectedSession && sessionRowKey(selectedSession) === sessionRowKey(session);
 
                 return (
                   <button
-                    key={session.sourceKey || `${session.provider}-${session.id}`}
+                    key={sessionRowKey(session)}
                     onClick={() => setSelectedSession(session)}
                     className={`
                       w-full text-left px-4 py-3 flex items-center gap-3 transition-all hover:bg-white/[0.03]
@@ -627,9 +622,10 @@ export function SessionsPage() {
                     <span className="text-base flex-shrink-0">{meta.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate">{session.project}</span>
+                        <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate" title={session.project}>{session.topic || session.project}</span>
                       </div>
                       <div className="flex items-center gap-3 text-[10px] text-[var(--color-text-muted)]">
+                        <span className={meta.color}>{session.sourceLabel || meta.label}</span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           {formatRelativeTime(session.lastModified)}
@@ -668,7 +664,7 @@ export function SessionsPage() {
         >
           {selectedSession ? (
             <SessionDetailView
-              key={selectedSession.sourceKey || `${selectedSession.provider}-${selectedSession.id}`}
+              key={sessionRowKey(selectedSession)}
               session={selectedSession}
               onClose={() => setSelectedSession(null)}
             />

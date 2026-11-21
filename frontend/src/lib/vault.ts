@@ -199,6 +199,7 @@ export async function runOrchestratorCommand(command: string, args: string[]): P
 export type SessionProvider = 'claude' | 'codex' | 'cursor' | 'gemini' | 'kilocode' | 'copilot';
 
 export interface SessionSummary {
+  sourceLabel?: string;
   id: string;
   provider: SessionProvider;
   project: string;
@@ -215,7 +216,7 @@ export interface SessionSummary {
 }
 
 export interface SessionListResponse {
-  outcomes?: { provider: string; status: string; error?: string }[];
+  outcomes?: { provider: string; source?: string; status: string; error?: string }[];
   total: number;
   providers_scanned: string[];
   cursor_available: boolean;
@@ -247,9 +248,10 @@ export async function fetchSessions(providers?: SessionProvider[]): Promise<Sess
   return apiFetch<SessionListResponse>(`/api/sessions${params}`);
 }
 
-export async function fetchSessionDetail(provider: string, id: string, sourceKey?: string, offset = 0): Promise<SessionDetail | null> {
+export async function fetchSessionDetail(provider: string, id: string, sourceKey?: string, offset = 0, sourcePath?: string): Promise<SessionDetail | null> {
   const params = new URLSearchParams({ offset: String(offset) });
   if (sourceKey) params.set('sourceKey', sourceKey);
+  if (sourcePath) params.set('sourcePath', sourcePath);
   return apiFetch<SessionDetail>(`/api/sessions/${encodeURIComponent(provider)}/${encodeURIComponent(id)}?${params}`);
 }
 

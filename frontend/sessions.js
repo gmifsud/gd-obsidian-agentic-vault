@@ -1,5 +1,5 @@
 import express from 'express';
-import { engineCall, lifecycleError, sessionSummary } from './lifecycle.js';
+import { engineCall, lifecycleError, sessionSummary, browsingIdentity } from './lifecycle.js';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -32,7 +32,7 @@ function getSessionPaths() {
   const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
 
   return {
-    claude: resolveEnvPath('CLAUDE_SESSIONS_PATH', path.join(home, '.claude', 'projects')),
+    claude: resolveEnvPath('CLAUDE_SESSIONS_PATH', path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'projects')),
     codex: resolveEnvPath('CODEX_SESSIONS_PATH', path.join(home, '.codex', 'sessions')),
     cursor: resolveEnvPath('CURSOR_SESSIONS_PATH', path.join(appData, 'Cursor', 'User', 'workspaceStorage')),
     gemini: resolveEnvPath('GEMINI_SESSIONS_PATH', path.join(home, '.gemini', 'antigravity-ide', 'brain')),
@@ -269,7 +269,7 @@ function discoverClaudeSessions(basePath) {
       }
     }
   } catch (err) {
-    console.error('[Sessions] Error discovering Claude sessions:', err.message);
+    throw err;
   }
   return sessions;
 }
@@ -343,134 +343,6 @@ function claudeMessageParser(entry) {
 // Codex browsing/export use the Engine through lifecycle.js.
 
 // ============================================
-// Provider: Cursor (SQLite — graceful fallback)
-// ============================================
-
-let Database = null;
-try {
-  Database = (await import('better-sqlite3')).default;
-} catch {
-  console.warn('[Sessions] better-sqlite3 not available — Cursor session reading disabled. Run: npm install better-sqlite3');
-}
-
-function discoverCursorSessions(basePath) {
-  const sessions = [];
-  if (!fs.existsSync(basePath) || !Database) return sessions;
-
-  try {
-    const workspaces = fs.readdirSync(basePath).filter(d => {
-      const s = safeStat(path.join(basePath, d));
-      return s && s.isDirectory();
-    });
-
-    for (const ws of workspaces) {
-      const dbPath = path.join(basePath, ws, 'state.vscdb');
-      if (!fs.existsSync(dbPath)) continue;
-
-      try {
-        const db = new Database(dbPath, { readonly: true, fileMustExist: true });
-
-        // Try to extract workspace folder from workspace.json
-        const workspaceJsonPath = path.join(basePath, ws, 'workspace.json');
-        let projectName = ws; // fallback to hash
-        if (fs.existsSync(workspaceJsonPath)) {
-          try {
-            const wsJson = JSON.parse(fs.readFileSync(workspaceJsonPath, 'utf-8'));
-            if (wsJson.folder) {
-              projectName = decodeURIComponent(wsJson.folder.replace(/^file:\/\/\//, ''));
-            }
-          } catch { /* keep hash name */ }
-        }
-
-        // Check if ItemTable exists and has chat data
-        const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
-        const tableNames = tables.map(t => t.name);
-
-        if (tableNames.includes('ItemTable')) {
-          // Look for AI chat history keys
-          const chatKeys = db.prepare(
-            "SELECT key, length(value) as size FROM ItemTable WHERE key LIKE '%aiChat%' OR key LIKE '%composer%' OR key LIKE '%cursor%chat%'"
-          ).all();
-
-          if (chatKeys.length > 0) {
-            const stat = safeStat(dbPath);
-            const totalSize = chatKeys.reduce((sum, k) => sum + (k.size || 0), 0);
-
-            sessions.push({
-              id: ws,
-              provider: 'cursor',
-              project: projectName,
-              startedAt: stat ? stat.birthtime.toISOString() : new Date().toISOString(),
-              lastModified: stat ? stat.mtime.toISOString() : new Date().toISOString(),
-              messageCount: chatKeys.length,
-              sizeBytes: totalSize,
-              sourcePath: dbPath,
-            });
-          }
-        }
-
-        db.close();
-      } catch (dbErr) {
-        // Skip corrupted or locked databases silently
-      }
-    }
-  } catch (err) {
-    console.error('[Sessions] Error discovering Cursor sessions:', err.message);
-  }
-  return sessions;
-}
-
-function getCursorSessionDetail(basePath, sessionId) {
-  if (!Database) return null;
-
-  const dbPath = path.join(basePath, sessionId, 'state.vscdb');
-  if (!fs.existsSync(dbPath)) return null;
-
-  try {
-    const db = new Database(dbPath, { readonly: true, fileMustExist: true });
-    const rows = db.prepare(
-      "SELECT key, value FROM ItemTable WHERE key LIKE '%aiChat%' OR key LIKE '%composer%' OR key LIKE '%cursor%chat%' ORDER BY key"
-    ).all();
-    db.close();
-
-    const messages = [];
-    for (const row of rows) {
-      try {
-        const data = JSON.parse(row.value);
-        // Cursor stores chat tabs as JSON objects with messages arrays
-        if (Array.isArray(data)) {
-          for (const tab of data) {
-            if (tab.conversation || tab.messages) {
-              const msgs = tab.conversation || tab.messages || [];
-              for (const m of msgs) {
-                messages.push({
-                  role: m.role || m.type || 'unknown',
-                  content: typeof m.text === 'string' ? m.text : (m.content || JSON.stringify(m).slice(0, 1000)),
-                  timestamp: m.timestamp || '',
-                });
-              }
-            }
-          }
-        } else if (data.messages || data.conversation) {
-          const msgs = data.messages || data.conversation || [];
-          for (const m of msgs) {
-            messages.push({
-              role: m.role || m.type || 'unknown',
-              content: typeof m.text === 'string' ? m.text : (m.content || JSON.stringify(m).slice(0, 1000)),
-              timestamp: m.timestamp || '',
-            });
-          }
-        }
-      } catch { /* skip unparseable entries */ }
-    }
-
-    return { messages, sourcePath: dbPath };
-  } catch {
-    return null;
-  }
-}
-
-// ============================================
 // Provider: Gemini / Antigravity
 // ============================================
 
@@ -525,7 +397,7 @@ function discoverGeminiSessions(basePath) {
       });
     }
   } catch (err) {
-    console.error('[Sessions] Error discovering Gemini sessions:', err.message);
+    throw err;
   }
   return sessions;
 }
@@ -632,7 +504,7 @@ function discoverKiloCodeSessions(basePath) {
       });
     }
   } catch (err) {
-    console.error('[Sessions] Error discovering Kilo Code sessions:', err.message);
+    throw err;
   }
   return sessions;
 }
@@ -692,30 +564,43 @@ router.get('/api/sessions', async (req, res) => {
   const providerFilter = req.query.provider; // optional: ?provider=claude,gemini
 
   let allSessions = [];
+  const outcomes = [];
 
   const providers = providerFilter
     ? providerFilter.split(',').map(p => p.trim().toLowerCase())
     : ['claude', 'codex', 'cursor', 'gemini', 'kilocode', 'copilot'];
 
-  if (providers.includes('claude')) {
-    allSessions = allSessions.concat(discoverClaudeSessions(paths.claude));
-  }
+  const legacy = (provider, source, root, reader) => {
+    if (!providers.includes(provider)) return;
+    try {
+      if (!fs.existsSync(root)) throw new Error('Source directory unavailable');
+      const sessions = reader(root);
+      allSessions.push(...sessions.map(s => ({...s, sourceKey: browsingIdentity(s), sourceLabel: source})));
+      outcomes.push({provider, source, status: 'complete', count: sessions.length});
+    } catch (error) { outcomes.push({provider, source, status: 'error', error: error.message}); }
+  };
+  legacy('claude', 'Claude Code', paths.claude, discoverClaudeSessions);
   if (providers.includes('codex')) {
+    try {
     const scanned = await engineCall('sessions', { providers: ['codex'] });
     allSessions = allSessions.concat(scanned.records.map(sessionSummary));
-    req.codexOutcomes = scanned.outcomes;
+    outcomes.push(...scanned.outcomes);
+    } catch (error) { outcomes.push({provider: 'codex', status: 'error', error: error.message}); }
   }
-  if (providers.includes('cursor')) {
-    allSessions = allSessions.concat(discoverCursorSessions(paths.cursor));
-  }
-  if (providers.includes('gemini')) {
-    allSessions = allSessions.concat(discoverGeminiSessions(paths.gemini));
-  }
-  if (providers.includes('kilocode')) {
-    allSessions = allSessions.concat(discoverKiloCodeSessions(paths.kilocode));
-  }
-  if (providers.includes('copilot')) {
-    allSessions = allSessions.concat(discoverCopilotSessions(copilotConversationsDir()));
+  legacy('gemini', 'Gemini', paths.gemini, discoverGeminiSessions);
+  legacy('kilocode', 'Kilo VS Code extension', paths.kilocode, discoverKiloCodeSessions);
+  legacy('copilot', 'Obsidian Copilot', copilotConversationsDir(), discoverCopilotSessions);
+  const nativeProviders = providers.filter(p => ['claude', 'cursor', 'kilocode'].includes(p));
+  if (nativeProviders.length) {
+    try {
+      const native = await engineCall('browse_sessions', {providers: nativeProviders});
+      for (const session of native.sessions) {
+        const cli = session.sourceLabel === 'Claude Desktop' && allSessions.find(s => s.provider === 'claude' && s.id === session.cliSessionId);
+        if (cli) { cli.sourceLabel = 'Claude Desktop / Code'; cli.topic = session.topic; }
+        else allSessions.push(session);
+      }
+      outcomes.push(...native.outcomes);
+    } catch (error) { for (const provider of nativeProviders) outcomes.push({provider, source:'Native stores', status:'error', error:error.message}); }
   }
 
   // Sort by lastModified descending
@@ -724,9 +609,9 @@ router.get('/api/sessions', async (req, res) => {
   res.json({
     total: allSessions.length,
     providers_scanned: providers,
-    cursor_available: !!Database,
+    cursor_available: outcomes.some(o => o.provider === 'cursor' && ['complete', 'partial'].includes(o.status)),
     sessions: allSessions.map(s => ({ ...s, parseStatus: s.parseStatus || 'unqualified' })),
-    outcomes: req.codexOutcomes || [],
+    outcomes,
   });
   } catch (error) { lifecycleError(res, error); }
 });
@@ -735,23 +620,35 @@ router.get('/api/sessions', async (req, res) => {
 router.get('/api/sessions/:provider/:id', async (req, res) => {
   const { provider, id } = req.params;
   const paths = getSessionPaths();
+  try {
+  if (id.startsWith('browse-')) {
+    try { return res.json(await engineCall('browse_detail', {provider, id, offset: Number(req.query.offset || 0)})); }
+    catch (error) { return lifecycleError(res, error); }
+  }
 
   let detail = null;
   switch (provider) {
     case 'claude':
+      if (req.query.sourceKey) {
+        const selected = discoverClaudeSessions(paths.claude).find(s => s.id === id && browsingIdentity(s) === req.query.sourceKey);
+        if (!selected) return res.status(404).json({error: 'Session source no longer exists; refresh the list.'});
+        if (selected.sourcePath.endsWith('.jsonl')) {
+          detail = {messages: parseJsonlMessages(selected.sourcePath, claudeMessageParser), sourcePath: selected.sourcePath};
+          break;
+        }
+      }
       detail = getClaudeSessionDetail(paths.claude, id);
       break;
     case 'codex':
       try {
         const page = await engineCall('prepare', { provider, session_id: id,
-          source_key: req.query.sourceKey, offset: Number(req.query.offset || 0), limit: 30 });
+          source_key: req.query.sourceKey, source_path: req.query.sourcePath, offset: Number(req.query.offset || 0), limit: 30 });
         return res.json({ messages: page.evidence, sourcePath: page.record.source_path,
           record: page.record, qualified: page.qualified, nextOffset: page.next_offset,
           total: page.total, parseStatus: page.record.parse_status, diagnostics: page.record.diagnostics });
       } catch (error) { return lifecycleError(res, error); }
     case 'cursor':
-      detail = getCursorSessionDetail(paths.cursor, id);
-      break;
+      return res.status(404).json({error: 'Legacy Cursor identifier; refresh the session list.'});
     case 'gemini':
       detail = getGeminiSessionDetail(paths.gemini, id);
       break;
@@ -770,6 +667,7 @@ router.get('/api/sessions/:provider/:id', async (req, res) => {
   }
 
   res.json(detail);
+  } catch (error) { lifecycleError(res, error); }
 });
 
 // ============================================

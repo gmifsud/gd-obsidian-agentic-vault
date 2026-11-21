@@ -16,6 +16,9 @@ from vault_layout import load_engine_vault
 def execute(operation: str, args: dict, layout, db_path=None):
     if not isinstance(args, dict):
         raise ValueError('Arguments must be an object')
+    if operation in ('browse_sessions', 'browse_detail'):
+        from session_browsing import execute as browse
+        return browse(operation, args)
     if operation == 'capabilities':
         targets = [d for d in layout.directories_in('right')
                    if d not in ('00_MOCs', '35_Sessions', '80_Templates')
@@ -65,7 +68,9 @@ def execute(operation: str, args: dict, layout, db_path=None):
                 'backedUpCount': sum(r['status'] in ('created', 'updated', 'unchanged') for r in results),
                 'errors': [r['error'] for r in results if r['status'] == 'error'] + [o['error'] for o in outcomes if o['status'] == 'error']}
     if operation in ('prepare', 'submit', 'export'):
-        transcript = find_session(args['provider'], args['session_id'], layout.root, args.get('source_key'))
+        candidate = args.get('candidate')
+        revision = candidate.get('source_revision') if isinstance(candidate, dict) else None
+        transcript = find_session(args['provider'], args['session_id'], layout.root, args.get('source_key'), args.get('source_path'), revision)
         if operation == 'prepare':
             return prepare_session(transcript, args.get('offset', 0), args.get('limit', 30))
         if operation == 'export':

@@ -21,6 +21,13 @@ def test_http_native_browse_draft_review_conflict_and_export(tmp_path):
            'CODEX_SESSIONS_PATH': str(Path(transcript.record.source_path).parent)}
     for name in ('CLAUDE', 'CURSOR', 'GEMINI', 'KILOCODE'):
         env[name + '_SESSIONS_PATH'] = str(tmp_path / 'unavailable')
+    for name in ('CLAUDE_DESKTOP_SESSIONS_PATH', 'CLAUDE_COWORK_SESSIONS_PATH', 'CURSOR_GLOBAL_DB', 'KILO_CLI_DB', 'KILO_RC_DB'):
+        env[name] = str(tmp_path / 'unavailable')
+    claude = tmp_path / 'claude-projects'
+    for name in ('first', 'second'):
+        (claude / name).mkdir(parents=True)
+        (claude / name / 'same.jsonl').write_text(json.dumps({'type':'human', 'message':name}), encoding='utf-8')
+    env['CLAUDE_SESSIONS_PATH'] = str(claude)
     server = Path(__file__).parents[2] / 'frontend' / 'server.js'
     process = subprocess.Popen([shutil.which('node'), str(server)], env=env,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -42,6 +49,12 @@ def test_http_native_browse_draft_review_conflict_and_export(tmp_path):
         else:
             raise AssertionError('Fixture API did not start')
         assert status == 200 and listing['sessions'][0]['messageCount'] == 8
+        _, duplicates = request('/api/sessions?provider=claude')
+        assert len(duplicates['sessions']) == 2
+        assert len({s['sourceKey'] for s in duplicates['sessions']}) == 2
+        for session in duplicates['sessions']:
+            status, selected = request(f"/api/sessions/claude/same?sourceKey={session['sourceKey']}")
+            assert status == 200 and selected['messages'][0]['content'] == Path(session['sourcePath']).parent.name
         item = listing['sessions'][0]
         assert item['id'] == 'native-sql-alias' and item['project'] == transcript.record.project
         status, detail = request(f"/api/sessions/codex/{item['id']}?sourceKey={item['sourceKey']}")
