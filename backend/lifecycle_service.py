@@ -16,6 +16,11 @@ from vault_layout import load_engine_vault
 def execute(operation: str, args: dict, layout, db_path=None):
     if not isinstance(args, dict):
         raise ValueError('Arguments must be an object')
+    if operation.startswith('analysis_'):
+        import session_analysis
+        action = operation.removeprefix('analysis_')
+        if action in session_analysis.OPERATIONS:
+            return session_analysis.execute(action, args, layout)
     if operation in ('browse_sessions', 'browse_detail'):
         from session_browsing import execute as browse
         return browse(operation, args)

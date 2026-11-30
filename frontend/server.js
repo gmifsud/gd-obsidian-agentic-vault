@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { exec, execFile } from 'child_process';
 import sessionsRouter from './sessions.js';
+import { ANALYSIS_PATH } from './analysisAccess.js';
+import { sessionAnalysisRouter } from './sessionAnalysis.js';
 import { engineCall, lifecycleError } from './lifecycle.js';
 import { readVaultLayout, VaultLayoutError, isHiddenEntry } from './vaultLayout.js';
 import { parseNote } from './note.js';
@@ -24,6 +26,7 @@ const vaultPath = path.resolve(__dirname, process.env.VAULT_PATH || '../vault');
 console.log(`[Vault Server] Target Vault directory: ${vaultPath}`);
 
 app.use(express.json());
+app.use(ANALYSIS_PATH, sessionAnalysisRouter(vaultPath));
 
 // Mount the AI Session Explorer API
 app.use(sessionsRouter);

@@ -25,11 +25,11 @@ export function parseEngineOutput(stdout) {
   return payload.result;
 }
 
-export function engineCall(operation, args, vaultRoot = path.resolve(directory, process.env.VAULT_PATH || '../vault')) {
+export function engineCall(operation, args, vaultRoot = path.resolve(directory, process.env.VAULT_PATH || '../vault'), timeout = 60000) {
   return new Promise((resolve, reject) => {
     const child = execFile(interpreter, [script, operation], {
       cwd: directory, env: { ...process.env, VAULT_PATH: path.resolve(vaultRoot), PYTHONIOENCODING: 'utf-8' },
-      windowsHide: true, timeout: 60000, maxBuffer: 32 * 1024 * 1024,
+      windowsHide: true, timeout, maxBuffer: 32 * 1024 * 1024,
     }, (error, stdout, stderr) => {
       if (error) return reject(Object.assign(new Error(stderr.trim() || error.message), { statusCode: 502 }));
       try { resolve(parseEngineOutput(stdout)); } catch (failure) { reject(failure); }

@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { ANALYSIS_PATH, allowsLocalAnalysis } from './analysisAccess.js';
 import {defineConfig, loadEnv} from 'vite';
 
 export default defineConfig(({mode}) => {
@@ -35,6 +36,11 @@ export default defineConfig(({mode}) => {
         allow: ['..'],
       },
       proxy: {
+        [ANALYSIS_PATH]: {
+          target: `http://127.0.0.1:${apiPort}`,
+          changeOrigin: false,
+          bypass: req => allowsLocalAnalysis(req) ? undefined : false,
+        },
         '/api': {
           target: `http://127.0.0.1:${apiPort}`,
           changeOrigin: true,

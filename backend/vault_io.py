@@ -31,9 +31,9 @@ def cache_directory(layout: VaultLayout) -> Path:
 
 
 @contextmanager
-def vault_lock(layout: VaultLayout):
+def vault_lock(layout: VaultLayout, *, lock_name='engine'):
     """Reentrant within one thread, OS-locked across Engine processes; bounded wait."""
-    key = vault_identity(layout)
+    key = (vault_identity(layout), lock_name)
     lock = _locks.setdefault(key, threading.RLock())
     with lock:
         held = getattr(_state, 'held', set())
@@ -42,7 +42,7 @@ def vault_lock(layout: VaultLayout):
             return
         directory = cache_directory(layout)
         directory.mkdir(parents=True, exist_ok=True)
-        with (directory / 'engine.lock').open('a+b') as handle:
+        with (directory / f'{lock_name}.lock').open('a+b') as handle:
             handle.seek(0, 2)
             if handle.tell() == 0:
                 handle.write(b'0')

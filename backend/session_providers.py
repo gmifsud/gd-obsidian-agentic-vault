@@ -233,49 +233,75 @@ def _parse_codex_entry(entry: dict) -> SessionMessage | None:
     return None
 
 
+def _codex_file_record(base: Path, path: Path) -> SessionRecord:
+    stat = path.stat()
+    match = _CODEX_ROLLOUT_RE.match(path.name)
+    if match:
+        date_part, hour, minute, second, session_id = match.groups()
+        started_at = f"{date_part}T{hour}:{minute}:{second}Z"
+    else:
+        started_at = _iso_from_timestamp(stat.st_ctime)
+        session_id = path.stem
+    return SessionRecord(
+        provider="codex", session_id=session_id, project="", topic=session_id, model="",
+        started_at=started_at, last_modified=_iso_from_timestamp(stat.st_mtime),
+        message_count=0, size_bytes=stat.st_size, source_path=path.as_posix(),
+        source_scope=os.path.normcase(str(base.resolve())),
+    )
+
+
 def discover_codex_sessions(base_path: Path | str) -> list[SessionRecord]:
     """Discover Codex CLI ``rollout-*.jsonl`` sessions under ``base_path``."""
     base = Path(base_path)
-    if not base.is_dir():
-        return []
-    records: list[SessionRecord] = []
-    for jsonl_file in sorted(base.rglob("rollout-*.jsonl")):
-        stat = jsonl_file.stat()
-        match = _CODEX_ROLLOUT_RE.match(jsonl_file.name)
-        if match:
-            date_part, h, m, s, uuid = match.groups()
-            started_at = f"{date_part}T{h}:{m}:{s}Z"
-            session_id = uuid
-        else:
-            started_at = _iso_from_timestamp(stat.st_ctime)
-            session_id = jsonl_file.stem
-        provisional = SessionRecord(
-                provider="codex",
-                session_id=session_id,
-                project="",
-                topic=session_id,
-                model="",
-                started_at=started_at,
-                last_modified=_iso_from_timestamp(stat.st_mtime),
-                message_count=0,
-                size_bytes=stat.st_size,
-                source_path=jsonl_file.as_posix(),
-                source_scope=os.path.normcase(str(base.resolve())),
-            )
-        records.append(read_codex_transcript(provisional).record)
-    return records
+    return [read_codex_transcript(_codex_file_record(base, path)).record for path in sorted(base.rglob('rollout-*.jsonl'))]
 
 
-def read_codex_transcript(record: SessionRecord) -> SessionTranscript:
+def find_codex_replay_source(base: Path, session_id: str, source_key: str, max_bytes: int) -> SessionTranscript:
+    """Resolve one native transcript with a bounded metadata scan and bounded source read."""
+    base = base.resolve()
+    matches = []
+    for path in sorted(base.rglob('rollout-*.jsonl')):
+        try:
+            resolved = path.resolve(strict=True)
+            if not resolved.is_relative_to(base) or not resolved.is_file():
+                continue
+            provisional = _codex_file_record(base, path)
+            with resolved.open('rb') as handle:
+                header = json.loads(handle.readline(64 * 1024))
+            if isinstance(header, dict) and header.get('type') == 'session_meta' and isinstance(header.get('payload'), dict):
+                provisional = replace(provisional, session_id=str(header['payload'].get('id') or provisional.session_id))
+        except OSError:
+            continue
+        except (ValueError, UnicodeError):
+            # A malformed first row can still be inspected under the native filename.
+            pass
+        if provisional.session_id == session_id and provisional.source_key == source_key:
+            matches.append(replace(provisional, source_path=str(resolved)))
+    if len(matches) != 1:
+        raise ValueError('Codex source is missing or ambiguous. Refresh the session list.')
+    return read_codex_transcript(matches[0], max_bytes=max_bytes)
+
+
+def read_codex_transcript(record: SessionRecord, *, max_bytes: int | None = None) -> SessionTranscript:
     """Codex native JSONL v1: response_item is authoritative; event_msg is telemetry.
 
     Locators use physical line numbers and the exact byte revision. Unknown content
     is a partial parse, never silently reported as a complete transcript.
     """
     path = Path(record.source_path)
+
+    def read():
+        if max_bytes is None:
+            return path.read_bytes()
+        with path.open('rb') as source:
+            content = source.read(max_bytes + 1)
+        if len(content) > max_bytes:
+            raise ValueError('Codex source exceeds the analysis byte limit.')
+        return content
+
     try:
-        raw = path.read_bytes()
-        changed = raw != path.read_bytes()
+        raw = read()
+        changed = raw != read()
         lines = raw.decode('utf-8').splitlines()
     except (OSError, UnicodeError) as exc:
         return SessionTranscript(replace(record, message_count=0, parse_status='unreadable',

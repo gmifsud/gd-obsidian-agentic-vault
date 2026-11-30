@@ -18,3 +18,9 @@ SORT file.name ASC
 ## Static Agent Index
 - [[Copilot - Render Obsidian URL in Obsidian]] | harness: copilot | topic: Render Obsidian URL in Obsidian
 - [[Copilot - Mermaid diagram orthogonal lines and layout styling]] | harness: copilot | topic: Mermaid diagram orthogonal lines and layout styling
+
+## Session discovery design
+
+- [[PRD - Session Discovery Model Comparison]] | status: local_slice_implemented | topic: Run and compare models from Session Explorer
+- [[2026-11-23 - Session Analysis Implementation]] | status: local-slice-verified | topic: Local run and comparison verification
+- [[2026-11-24 - Hosted Session Analysis Preflight]] | status: offline-verified | topic: OpenAI cost forecast and hosted approval

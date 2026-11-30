@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { KnowledgeDraft } from './KnowledgeDraft';
+import { SessionAnalysis } from './SessionAnalysis';
 import { matchesSession, sessionRowKey } from '../../sessionFilters.js';
 import {
   History, Search, RefreshCcw, MessageSquare, User, Bot, Wrench,
@@ -181,6 +182,10 @@ function SessionDetailView({ session, onClose }: { session: SessionSummary; onCl
 
   // Create / review knowledge state
   const [distillOpen, setDistillOpen] = useState(false);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
+  const canAnalyse = Boolean(session.sourceKey) && (session.provider === 'codex'
+    || (session.provider === 'claude' && session.id !== '__global_history__'
+      && !session.id.startsWith('browse-') && !session.id.startsWith('cowork-')));
   const [detailError, setDetailError] = useState('');
 
   // Font Zoom state
@@ -259,8 +264,13 @@ function SessionDetailView({ session, onClose }: { session: SessionSummary; onCl
             </button>
           </div>
 
+          {canAnalyse && <button
+            onClick={() => { setAnalysisOpen(!analysisOpen); setDistillOpen(false); }}
+            aria-expanded={analysisOpen}
+            className="px-2.5 py-1 rounded-lg text-xs font-medium border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15"
+          >Analyse</button>}
           <button
-            onClick={() => setDistillOpen(!distillOpen)}
+            onClick={() => { setDistillOpen(!distillOpen); setAnalysisOpen(false); }}
             className="px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 transition-colors"
             title="Distill this session into a structured Right Hemisphere Vault note"
           >
@@ -281,6 +291,7 @@ function SessionDetailView({ session, onClose }: { session: SessionSummary; onCl
       </p>
       {detailError && <p role="alert" className="p-2 text-rose-400">{detailError}</p>}
       {distillOpen && <KnowledgeDraft session={session} detail={detail} />}
+      {analysisOpen && <SessionAnalysis session={session} />}
 
       {/* Chat Messages */}
       <div className="flex-1 overflow-y-auto p-4">
