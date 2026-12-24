@@ -22,3 +22,7 @@ coverage/
 .agents/skills
 .gemini/skills
 VauM/
+
+# Generated symbol index (rewritten by an indexer) and local session handovers
+.pyatlas/
+memory/
