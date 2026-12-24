@@ -24,3 +24,4 @@ SORT file.name ASC
 - [[PRD - Session Discovery Model Comparison]] | status: local_slice_implemented | topic: Run and compare models from Session Explorer
 - [[2026-11-23 - Session Analysis Implementation]] | status: local-slice-verified | topic: Local run and comparison verification
 - [[2026-11-24 - Hosted Session Analysis Preflight]] | status: offline-verified | topic: OpenAI cost forecast and hosted approval
+- [[2026-12-01 - Random Session Discovery Sample]] | status: awaiting-independent-review | topic: Frozen Claude Code and Codex discovery sample

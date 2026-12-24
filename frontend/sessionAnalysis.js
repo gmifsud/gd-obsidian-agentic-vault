@@ -3,6 +3,7 @@ import { allowsLocalAnalysis } from './analysisAccess.js';
 import { engineCall, lifecycleError } from './lifecycle.js';
 
 const actions = new Set(['models', 'preview', 'quote', 'start', 'history', 'status', 'review', 'delete']);
+const sampleActions = new Set(['list', 'summary', 'case', 'create', 'save']);
 const active = new Set(['queued', 'running']);
 const WORK_TIMEOUT_MS = 8 * 60 * 1000;
 
@@ -33,11 +34,23 @@ export function sessionAnalysisRouter(vaultRoot) {
     }
   }
 
-  router.post('/:action', async (req, res) => {
+  router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     if (!allowsLocalAnalysis(req)) return res.status(403).json({ error: 'Session analysis requires the local dashboard.' });
-    if (!actions.has(req.params.action)) return res.status(404).json({ error: 'Unknown analysis action.' });
     if (!req.is('application/json')) return res.status(415).json({ error: 'Analysis requires a JSON request.' });
+    next();
+  });
+  router.post('/samples/:action', async (req, res) => {
+    const action = req.params.action;
+    if (!sampleActions.has(action)) return res.status(404).json({ error: 'Unknown sample action.' });
+    try {
+      res.json(await engineCall(`sample_${action}`, req.body, vaultRoot));
+    } catch (error) {
+      lifecycleError(res, error);
+    }
+  });
+  router.post('/:action', async (req, res) => {
+    if (!actions.has(req.params.action)) return res.status(404).json({ error: 'Unknown analysis action.' });
     const action = req.params.action;
     try {
       const result = await engineCall(`analysis_${action}`, req.body, vaultRoot);

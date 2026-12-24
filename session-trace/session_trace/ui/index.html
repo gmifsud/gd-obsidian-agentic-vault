@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Trace · Local investigation</title>
+<link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head>
+<body>
+<div id="app" class="opening">
+<header><div class="brand"><div class="logo" data-icon="branch" data-size="24"></div>Session Trace <button id="briefHome" hidden>Brief</button></div>
+<nav id="tabs" class="tabs" aria-label="Investigation views"></nav>
+<div class="row right"><button id="follow" hidden class="row" aria-haspopup="dialog"><span data-icon="timeline"></span>Follow-ups</button><button class="icon flat" data-do="help" aria-label="Help and shortcuts" title="Help and shortcuts (?)" data-icon="help"></button></div></header>
+<main id="brief" tabindex="-1" hidden></main>
+<div id="tools" role="search">
+<label class="search"><span data-icon="search" data-size="19"></span><input id="q" type="search" maxlength="512" autocomplete="off" spellcheck="false" aria-label="Search indexed events" placeholder="Search events, files, tools…"><select id="mode" aria-label="Search mode"><option value="phrase">Phrase</option><option value="literal">Literal</option><option value="workflow">Workflow</option></select></label>
+<select id="provider" aria-label="Provider"></select><select id="repo" aria-label="Repository"></select>
+<select id="involvement" aria-label="Repository involvement" title="Session counts across this repository, before other filters" hidden></select>
+<select id="action" aria-label="Repository action" hidden><option value="">All actions</option><option value="inspect">Inspected</option><option value="change">Changed</option><option value="commit">Committed</option><option value="push">Pushed</option><option value="review">Needs review</option></select>
+<select id="branch" aria-label="Primary branch" title="Branch recorded for the primary checkout"></select><input type="date" id="day" aria-label="UTC date" title="UTC date"><select id="kind" aria-label="Event type"><option value="">All events</option><option value="message">Messages</option><option value="call">Tool calls</option><option value="result">Tool results</option><option value="summary">Summaries</option></select>
+<select id="role" aria-label="Role"><option value="">All roles</option><option value="user">User</option><option value="assistant">Assistant</option><option value="tool">Tool</option><option value="system">System</option></select>
+<button class="link" data-do="reset">Reset</button></div>
+<nav id="mobile" aria-label="Workspace panes"></nav>
+<div id="layout"><section id="results" aria-label="Session results"></section><main id="main" tabindex="-1"></main><aside id="side" aria-label="Connections and source"></aside></div>
+<footer class="row between"><span class="row" id="status" role="status"></span><span class="row"><span data-icon="lock"></span> Read-only index</span></footer>
+</div>
+<div id="notice" role="status" hidden></div>
+<dialog id="generator" aria-labelledby="generateTitle">
+<h2 id="generateTitle">Generate an investigation brief</h2>
+<p id="generateScope"></p>
+<form id="generateForm">
+<label>Investigation name<input id="trackName" required maxlength="80" autocomplete="off"></label>
+<label id="localChoice" hidden><input type="checkbox" id="useStory"> Write a plain-English story with local Qwen3 4B using selected evidence and reviews.</label>
+<p>Save the selected references locally. Explicit pending actions become reviewable findings. Later session reports never close them on their own.</p>
+<p id="generateError" role="alert"></p>
+<div class="row"><button class="btn primary">Generate brief</button><button type="button" class="btn" id="cancelGenerate">Cancel</button></div>
+</form></dialog>
+<dialog id="reviews" aria-labelledby="reviewTitle">
+<div class="sectionTitle"><h1 id="reviewTitle">Follow-ups</h1><button class="icon" aria-label="Close follow-ups" id="dismiss" data-icon="x"></button></div>
+<div id="reviewStatus" role="status"></div><div id="reviewBody"></div>
+</dialog>
+<script defer src="/reviews.js"></script>
+<dialog id="help" aria-labelledby="helpTitle"><div class="sectionTitle"><h2 id="helpTitle">Investigate your local history</h2><button class="icon" data-do="close" aria-label="Close help" data-icon="x"></button></div>
+<details id="guide" hidden><summary></summary><article></article></details>
+<p>Leave <strong>Any involvement</strong> selected and use <strong>All actions</strong> to narrow the results. Actions can overlap. Select a cell to inspect the call and result. <strong>Performed here</strong> links an action to this session. <strong>Observed here</strong> means the session found evidence of work, possibly done elsewhere. <strong>Needs review</strong> includes failures and unresolved attempts. A dash means no evidence was found.</p>
+<p>Choose a repository and leave search blank to browse all involved sessions. Each session shows its strongest evidence for that repository. <strong>Changed</strong> means a recorded modification. <strong>Inspected</strong> means a verified read or query. <strong>Unverified activity</strong> includes failed or ambiguous attempts. <strong>Mentioned only</strong> means only text was found. Primary checkout can overlap any category. The branch filter applies to that checkout.</p>
+<p>Counts cover the entire repository before other filters. Open a session’s Timeline to see the calls and results. Unsupported commands, missing files and unindexed sessions can leave gaps.</p>
+
+<p>Search a token phrase or switch to case-sensitive literal search for flags, paths and fragments. Clear the query to browse one event per session. Dates and times use UTC.</p>
+<p>Choose Workflow and describe the projects and actions. Track shows ranked discussions, with up to 16 selected messages per session. Select two or three sessions to combine their references by time. A stage label means the text mentions it. Open an event to check what was requested or reported.</p>
+<p>Related compares the selected message with other sessions across the index, independent of filters. Ticket and commit-like identifiers carry the most weight. Check Graph for recorded lineage. Similar wording can be copied history.</p>
+<p>Select a result to inspect its context. Choose a connection to follow a worker, parent or fork. Tick two or three sessions to compare the selected evidence from each.</p>
+<dl><dt>Ctrl / ⌘ K</dt><dd>Focus search</dd><dt>J / K</dt><dd>Next / previous match on this page</dd><dt>Alt + ←</dt><dd>Return to previous view</dd><dt>?</dt><dd>Open help</dd></dl>
+<p>Local data can include sensitive material. Redaction is best effort. Commands are plain text. Deployment is never inferred from a tool result.</p>
+<div id="coverage"></div></dialog></body></html>

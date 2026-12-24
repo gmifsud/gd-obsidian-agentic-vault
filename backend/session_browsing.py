@@ -7,6 +7,8 @@ import json
 import os
 import sqlite3
 
+import cursor_store
+
 
 def configured(name, default):
     raw = os.environ.get(name, str(default))
@@ -43,8 +45,13 @@ def stamp(value):
     return str(value or '')
 
 
+def source_key(provider, store, native):
+    """Stable browsing identity; the sampler reuses it so a case links back to the Sessions page."""
+    return hashlib.sha256(json.dumps([provider, os.path.normcase(str(store.resolve())), str(native)]).encode()).hexdigest()
+
+
 def entry(provider, label, kind, store, native, title, project='', created='', updated='', count=0, size=0, **extra):
-    key = hashlib.sha256(json.dumps([provider, os.path.normcase(str(store.resolve())), str(native)]).encode()).hexdigest()
+    key = source_key(provider, store, native)
     return dict(id='browse-' + key, sourceKey=key, provider=provider, sourceLabel=label,
                 sourcePath=str(store), topic=str(title or native), project=str(project or 'Unknown workspace'),
                 startedAt=stamp(created), lastModified=stamp(updated), messageCount=count, sizeBytes=size,
@@ -58,13 +65,16 @@ def cursor_records(path, label):
             for row in db.execute('SELECT composerId,value FROM composerHeaders'):
                 headers[row['composerId']] = json.loads(row['value'] or '{}')
         found = set()
-        for row in db.execute("SELECT key,value FROM cursorDiskKV WHERE key LIKE 'composerData:%' ORDER BY key"):
-            data = json.loads(row['value']); native = row['key'].split(':', 1)[1]
+        for conversation in cursor_store.list_conversations(db):
+            native = conversation.composer_id
             found.add(native)
-            meta = {**headers.get(native, {}), **data}
-            yield entry('cursor', label, 'cursor', path, native, meta.get('name') or meta.get('title'),
-                        created=meta.get('createdAt'), updated=meta.get('lastUpdatedAt') or meta.get('createdAt'),
-                        count=len(meta.get('fullConversationHeadersOnly') or meta.get('conversation') or []), size=len(row['value']))
+            meta = headers.get(native, {})
+            readable = conversation.format in cursor_store.SAMPLED_FORMATS
+            yield entry('cursor', label, 'cursor', path, native, conversation.name or meta.get('name') or meta.get('title'),
+                        created=conversation.created_at or meta.get('createdAt'),
+                        updated=conversation.updated_at or meta.get('lastUpdatedAt') or meta.get('createdAt'),
+                        count=conversation.ref_count, size=conversation.size, cursorFormat=conversation.format,
+                        **({} if readable else {'parseStatus': 'metadata-only'}))
         for native, meta in headers.items():
             if native not in found:
                 yield entry('cursor', label, 'cursor', path, native, meta.get('name'),
@@ -132,31 +142,14 @@ def read_record(rec):
     path, native, kind = Path(rec['sourcePath']), rec['_native'], rec['_kind']
     messages, diagnostics = [], []
     if kind == 'cursor':
-        missing = 0
-        with closing(connect(path)) as db:
-            row = db.execute('SELECT value FROM cursorDiskKV WHERE key=?', ('composerData:' + native,)).fetchone()
-            if not row:
-                return [], ['Conversation body unavailable; metadata only.']
-            data = json.loads(row[0])
-            items = data.get('fullConversationHeadersOnly') or data.get('conversation') or []
-            for item in items:
-                bubble = item
-                if not item.get('text'):
-                    row = db.execute('SELECT value FROM cursorDiskKV WHERE key=?', ('bubbleId:' + native + ':' + str(item.get('bubbleId')),)).fetchone()
-                    bubble = json.loads(row[0]) if row else data.get('conversationMap', {}).get(item.get('bubbleId'))
-                if not bubble:
-                    missing += 1
-                    continue
-                role = {1: 'user', 2: 'assistant'}.get(bubble.get('type'), 'unknown')
-                if bubble.get('text'):
-                    messages.append(message(role, bubble['text'], bubble.get('createdAt')))
-                for field in ('toolFormerData', 'toolResults'):
-                    if bubble.get(field):
-                        messages.append(message('tool', bubble[field], bubble.get('createdAt'), field))
-            if not items:
-                diagnostics.append('No stored conversation bubbles; draft or unsupported body.')
-            if missing:
-                diagnostics.append(f'{missing} referenced bubbles are absent from the local database; showing available history only.')
+        with closing(connect(path)) as db:  # one read transaction: a consistent snapshot while Cursor writes
+            try:
+                conversation = cursor_store.read_conversation(db, native)
+            except cursor_store.CursorStoreError as error:
+                return [], [str(error)]
+        messages = [message(event.role, event.text, event.timestamp, event.kind) | {'locator': event.locator}
+                    for event in conversation.events]
+        diagnostics.extend(conversation.diagnostics)
     elif kind == 'kilo':
         with closing(connect(path)) as db:
             for row in db.execute('SELECT * FROM message WHERE session_id=? ORDER BY time_created,id', (native,)):

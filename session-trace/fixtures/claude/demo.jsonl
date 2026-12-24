@@ -1,0 +1,4 @@
+{"type":"user","sessionId":"cc-demo","cwd":"C:\\demo\\platform-wt","gitBranch":"feature","timestamp":"2026-01-02T10:00:00Z","message":{"role":"user","content":"Investigate DefaultAzureCredential in src/auth.py --verbose"}}
+{"type":"assistant","sessionId":"cc-demo","message":{"role":"assistant","content":[{"type":"text","text":"Checking locally."},{"type":"tool_use","id":"test-call","name":"Bash","input":{"command":"HIDDEN_ARGUMENT"}}]}}
+{"type":"user","sessionId":"cc-demo","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"test-call","is_error":true,"content":"HIDDEN_OUTPUT"}]}}
+{"type":"user","sessionId":"cc-demo","isCompactSummary":true,"message":{"role":"user","content":"SummaryOnly DefaultAzureCredential"}}

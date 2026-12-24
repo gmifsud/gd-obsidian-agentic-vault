@@ -3,7 +3,7 @@
   "isPaidUser": true,
   "isPlusUser": true,
   "entitlementToken": "",
-  "entitlementExpiresAt": 1795906304000,
+  "entitlementExpiresAt": 1797945988000,
   "plusLicenseKey": "",
   "openAIApiKey": "",
   "openAIOrgId": "",
@@ -340,11 +340,11 @@
   "inlineEditCommands": [],
   "projectList": [],
   "lastDismissedVersion": null,
-  "lastShownStartupVersion": "4.0.19",
+  "lastShownStartupVersion": "4.1.1",
   "passMarkdownImages": true,
   "enableAutonomousAgent": true,
   "enableCustomPromptTemplating": true,
-  "enableSelfHostMode": false,
+  "enableSelfHostMode": true,
   "enableMiyo": false,
   "enableMiyoSearchSkill": true,
   "miyoSearchAll": false,
@@ -378,6 +378,7 @@
   "enableRecentConversations": true,
   "maxRecentConversations": 30,
   "enableSavedMemory": true,
+  "quickCommandModelKey": "6a1a8245-1aca-4cb1-9e0c-d4443fcf6847",
   "quickCommandIncludeNoteContext": true,
   "autoAcceptEdits": false,
   "diffViewMode": "split",
@@ -389,6 +390,11 @@
     "byok": {},
     "activeBackend": "opencode",
     "backends": {
+      "claude": {
+        "autoMemory": true,
+        "enableThinking": true,
+        "enableChrome": true
+      },
       "opencode": {
         "defaultModel": {
           "baseModelId": "copilot-plus/deepseek-v4-pro",
@@ -418,7 +424,7 @@
           "binaryPath": "D:\\scoop\\shims\\opencode.exe",
           "binaryVersion": "2.0.29",
           "binarySource": "custom",
-          "probeSessionId": "ses_f38454d27ffecQF4g0E3VgnK7q"
+          "probeSessionId": "ses_daa366cbcffenOYKTPdK1o2MVk"
         }
       }
     }
@@ -447,6 +453,33 @@
       "providerId": "0f5246c3-bbe9-43af-8b71-1ec0c749f6c2",
       "addedAt": 1790226470480,
       "apiKeyKeychainId": "copilot-vf209b01a-provider-plus-api-key"
+    },
+    "5a1ad9a0-75db-4d4f-9e51-e59705bac79f": {
+      "providerType": "google",
+      "displayName": "Google",
+      "baseUrl": "https://generativelanguage.googleapis.com",
+      "enableCors": false,
+      "requiresApiKey": true,
+      "origin": {
+        "kind": "byok",
+        "catalogProviderId": "google"
+      },
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "addedAt": 1796736126915,
+      "apiKeyKeychainId": "copilot-vf209b01a-provider-google-api-key"
+    },
+    "d97291bc-ad28-47dc-8e83-49a54302fc4b": {
+      "providerType": "openai-compatible",
+      "displayName": "Ollama",
+      "baseUrl": "http://localhost:11434/v1",
+      "enableCors": false,
+      "requiresApiKey": false,
+      "origin": {
+        "kind": "byok"
+      },
+      "providerId": "d97291bc-ad28-47dc-8e83-49a54302fc4b",
+      "addedAt": 1796736349220,
+      "apiKeyKeychainId": null
     }
   },
   "configuredModels": [
@@ -544,7 +577,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/~anthropic/claude-fable-latest",
-        "displayName": "kilo/Anthropic: Claude Fable Latest"
+        "displayName": "kilo/Anthropic: Claude Fable Latest ($$$$)"
       },
       "configuredModelId": "45b044bc-92a2-4f7a-a1a5-087b2656c585",
       "configuredAt": 1790057297180
@@ -629,15 +662,6 @@
       },
       "configuredModelId": "20ed2fd0-b19b-48e0-afb6-4b0f6b645c0d",
       "configuredAt": 1790057297181
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/openrouter/bodybuilder",
-        "displayName": "kilo/Body Builder (beta)"
-      },
-      "configuredModelId": "8368894a-f568-4449-8e7a-16684dd69967",
-      "configuredAt": 1790057297182
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -773,15 +797,6 @@
       },
       "configuredModelId": "b2d21363-22ec-4e1d-a962-049223067778",
       "configuredAt": 1790057297184
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/cohere/north-mini-code:free",
-        "displayName": "kilo/Cohere: North Mini Code (free)"
-      },
-      "configuredModelId": "653f50c7-6614-4fba-8d39-91f6a9eea9d4",
-      "configuredAt": 1790057297185
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -962,15 +977,6 @@
       },
       "configuredModelId": "ded9ba72-c219-4c1d-8b8d-ed406d3d3587",
       "configuredAt": 1790057297188
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/dots-studio/dots-3-note-preview:free",
-        "displayName": "kilo/Dots Studio: Dots3-Note Preview (free)"
-      },
-      "configuredModelId": "54b66f97-7e89-4fff-9e22-8d6bf158ec27",
-      "configuredAt": 1790057297189
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -1303,15 +1309,6 @@
         "displayName": "kilo/GPT OSS Safeguard 20B"
       },
       "configuredModelId": "0457e079-e659-4579-a4fb-4ce5a0db1140",
-      "configuredAt": 1790057297197
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/openai/gpt-4",
-        "displayName": "kilo/GPT-4"
-      },
-      "configuredModelId": "37d69201-6440-4d00-bc5e-e37d3c8de578",
       "configuredAt": 1790057297197
     },
     {
@@ -1650,28 +1647,10 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/x-ai/grok-build-0.1",
-        "displayName": "kilo/Grok Build 0.1"
-      },
-      "configuredModelId": "3d511ff5-620d-491b-90c6-41b0100aaf88",
-      "configuredAt": 1790057297203
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/tencent/hy3",
         "displayName": "kilo/Hy3"
       },
       "configuredModelId": "11053a99-6aaa-4702-ae69-974759563375",
-      "configuredAt": 1790057297203
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/tencent/hy3-preview",
-        "displayName": "kilo/Hy3 preview"
-      },
-      "configuredModelId": "7b9df836-7a37-4a7a-9e6c-649840a157df",
       "configuredAt": 1790057297203
     },
     {
@@ -1690,24 +1669,6 @@
         "displayName": "kilo/IBM: Granite 4.2 8B"
       },
       "configuredModelId": "f876a58d-1a4a-4745-b3ff-56f2eaa52376",
-      "configuredAt": 1790057297204
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/inception/mercury-2",
-        "displayName": "kilo/Mercury 2 (retires Nov 15)"
-      },
-      "configuredModelId": "3bb87fdf-c043-4170-a524-f4bed8c426c9",
-      "configuredAt": 1790057297204
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/inception/mercury-2.5",
-        "displayName": "kilo/Mercury 2.5 (retires Nov 15)"
-      },
-      "configuredModelId": "6aba1950-aaad-4331-a15b-aa8efd1c1e2d",
       "configuredAt": 1790057297204
     },
     {
@@ -1771,15 +1732,6 @@
         "displayName": "kilo/Inkling Small"
       },
       "configuredModelId": "241e6a9d-1b05-428b-9d31-bd93e68bed70",
-      "configuredAt": 1790057297206
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/moonshotai/kimi-k2-thinking",
-        "displayName": "kilo/Kimi K2 Thinking"
-      },
-      "configuredModelId": "562b070e-ffc0-4399-952e-46ec7862b1a4",
       "configuredAt": 1790057297206
     },
     {
@@ -1866,44 +1818,8 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/anthracite-org/magnum-v4-72b",
-        "displayName": "kilo/Magnum v4 72B"
-      },
-      "configuredModelId": "3e1f8242-26ef-4853-a44f-1b624fb4b2fb",
-      "configuredAt": 1790057297208
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/mancer/weaver",
-        "displayName": "kilo/Mancer: Weaver (alpha)"
-      },
-      "configuredModelId": "e824d7d1-82c9-4d95-95a5-ce7dd784f457",
-      "configuredAt": 1790057297208
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/meituan/longcat-2.0",
-        "displayName": "kilo/Meituan: LongCat 2.0"
-      },
-      "configuredModelId": "d3fd5fd7-d49d-4f59-979a-09ff3586c61b",
-      "configuredAt": 1790057297208
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/meta-llama/llama-3.2-1b-instruct",
-        "displayName": "kilo/Llama 3.2 1B Instruct"
-      },
-      "configuredModelId": "219747bb-aaa9-4fbc-9229-314588190cad",
-      "configuredAt": 1790057297208
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/meta-llama/llama-3.2-3b-instruct",
-        "displayName": "kilo/Meta: Llama 3.2 3B Instruct (retires Nov 20)"
+        "displayName": "kilo/Meta: Llama 3.2 3B Instruct"
       },
       "configuredModelId": "0445495c-a028-480c-9282-883672c39360",
       "configuredAt": 1790057297208
@@ -1992,15 +1908,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/minimax/minimax-m2",
-        "displayName": "kilo/MiniMax: MiniMax M2 (retires Nov 18)"
-      },
-      "configuredModelId": "8fcfe41b-c001-4dd8-ad62-918ca2df4de7",
-      "configuredAt": 1790057297210
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/minimax/minimax-m2.1",
         "displayName": "kilo/MiniMax: MiniMax M2.1"
       },
@@ -2033,24 +1940,6 @@
       },
       "configuredModelId": "e605efdb-16bd-4bb7-a9b5-e7cf837aeb97",
       "configuredAt": 1790057297211
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/mistralai/mistral-large",
-        "displayName": "kilo/Mistral Large"
-      },
-      "configuredModelId": "de4bf728-2b15-4bb7-93e8-81ca4e1820f5",
-      "configuredAt": 1790057297211
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/mistralai/mistral-large-2407",
-        "displayName": "kilo/Mistral Large 2407"
-      },
-      "configuredModelId": "25c50ee6-bf88-4c3b-9e8c-405f466a56ad",
-      "configuredAt": 1790057297212
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -2109,24 +1998,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/mistralai/mistral-medium-3",
-        "displayName": "kilo/Mistral Medium 3"
-      },
-      "configuredModelId": "60cc093c-61ab-4b4c-8828-5f542a7bb0cb",
-      "configuredAt": 1790057297213
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/mistralai/mistral-medium-3.1",
-        "displayName": "kilo/Mistral Medium 3.1"
-      },
-      "configuredModelId": "e83561af-bccb-4987-bd6f-1bedc24107cd",
-      "configuredAt": 1790057297213
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/mistralai/mistral-medium-3-5",
         "displayName": "kilo/Mistral Medium 3.5"
       },
@@ -2163,37 +2034,10 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/mistralai/mixtral-8x22b-instruct",
-        "displayName": "kilo/Mixtral 8x22B Instruct"
-      },
-      "configuredModelId": "c6ec8b17-5636-4652-af13-907977ee40f4",
-      "configuredAt": 1790057297213
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/mistralai/mistral-saba",
-        "displayName": "kilo/Saba"
-      },
-      "configuredModelId": "3771afe0-4123-49a8-8d69-b5411ed00b99",
-      "configuredAt": 1790057297214
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/moonshotai/kimi-k2",
         "displayName": "kilo/Kimi K2 0711"
       },
       "configuredModelId": "e3cf7511-2184-4cdc-b861-e2d36f1650d0",
-      "configuredAt": 1790057297214
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/moonshotai/kimi-k2-0905",
-        "displayName": "kilo/Kimi K2 Instruct 0905"
-      },
-      "configuredModelId": "956cdf07-1ef4-45f8-8343-a69436426a25",
       "configuredAt": 1790057297214
     },
     {
@@ -2352,15 +2196,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/nvidia/nemotron-3.5-content-safety",
-        "displayName": "kilo/Nemotron 3.5 Content Safety"
-      },
-      "configuredModelId": "ec7c763a-f577-4b42-ad10-28e409ece8b5",
-      "configuredAt": 1790057297216
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/nvidia/nemotron-3.5-lightning",
         "displayName": "kilo/Nemotron 3.5 Lightning 30B A3B"
       },
@@ -2407,7 +2242,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/openai/o1",
-        "displayName": "kilo/OpenAI: o1 ($$$$)"
+        "displayName": "kilo/OpenAI: o1"
       },
       "configuredModelId": "008335a7-17ee-4eb6-abc2-d5fb9177dea0",
       "configuredAt": 1790057297218
@@ -2452,7 +2287,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/~openai/gpt-astra-latest",
-        "displayName": "kilo/OpenAI: GPT Astra Latest ($$$$)"
+        "displayName": "kilo/OpenAI: GPT Astra Latest"
       },
       "configuredModelId": "4faf9f39-e42c-4678-bd5b-37feeb7d81df",
       "configuredAt": 1790057297219
@@ -2523,24 +2358,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/openai/gpt-3.5-turbo-0613",
-        "displayName": "kilo/OpenAI: GPT-3.5 Turbo (older v0613)"
-      },
-      "configuredModelId": "eb62b7e4-3a82-49bc-8c90-caec50e7f6b5",
-      "configuredAt": 1790057297221
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/openai/gpt-3.5-turbo-16k",
-        "displayName": "kilo/OpenAI: GPT-3.5 Turbo 16k"
-      },
-      "configuredModelId": "e8d1e45b-41b3-4ad2-8e8b-a973da453284",
-      "configuredAt": 1790057297221
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/openai/gpt-4o-mini-2024-07-18",
         "displayName": "kilo/OpenAI: GPT-4o-mini (2024-07-18)"
       },
@@ -2554,15 +2371,6 @@
         "displayName": "kilo/GPT-5 Image"
       },
       "configuredModelId": "8decccc9-5ebd-4236-94a6-a9aa8b63b6d5",
-      "configuredAt": 1790057297221
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/openai/gpt-5-image-mini",
-        "displayName": "kilo/GPT-5 Image Mini"
-      },
-      "configuredModelId": "477b7035-5d09-406f-a35b-a889f0d42a05",
       "configuredAt": 1790057297221
     },
     {
@@ -2703,15 +2511,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/qwen/qwen3-235b-a22b-thinking-2507",
-        "displayName": "kilo/Qwen: Qwen3 235B A22B Thinking 2507"
-      },
-      "configuredModelId": "da29ad05-0ddb-4219-96e7-6d28e7f56aa6",
-      "configuredAt": 1790057297225
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/qwen/qwen3-30b-a3b-instruct-2507",
         "displayName": "kilo/Qwen: Qwen3 30B A3B Instruct 2507"
       },
@@ -2730,28 +2529,10 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/qwen/qwen3-max-thinking",
-        "displayName": "kilo/Qwen: Qwen 3 Max Thinking"
-      },
-      "configuredModelId": "f0011d15-98db-4b92-905f-a73789ee99c6",
-      "configuredAt": 1790057297225
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/qwen/qwen3-vl-30b-a3b-instruct",
         "displayName": "kilo/Qwen3 VL 30B A3B Instruct"
       },
       "configuredModelId": "25e9c5c5-2f66-40ca-93d7-51660f948502",
-      "configuredAt": 1790057297226
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/qwen/qwen3-vl-30b-a3b-thinking",
-        "displayName": "kilo/Qwen: Qwen3 VL 30B A3B Thinking (retires Nov 15)"
-      },
-      "configuredModelId": "e39f9fa2-4a6e-4b8e-8e06-5f6993f16d3a",
       "configuredAt": 1790057297226
     },
     {
@@ -2861,15 +2642,6 @@
       },
       "configuredModelId": "5ab1b454-e4ad-4770-9f7f-1cf15e63fa5e",
       "configuredAt": 1790057297228
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/qwen/qwen3-next-80b-a3b-thinking",
-        "displayName": "kilo/Qwen: Qwen3 Next 80B A3B Thinking"
-      },
-      "configuredModelId": "26f57052-035d-4b1b-846c-dd8b9842aab1",
-      "configuredAt": 1790057297229
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -3054,15 +2826,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/undi95/remm-slerp-l2-13b",
-        "displayName": "kilo/ReMM SLERP 13B"
-      },
-      "configuredModelId": "4bc31c9f-d7cd-4864-98a1-fa830feed8f3",
-      "configuredAt": 1790057297232
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/sakana/sakana-namazu",
         "displayName": "kilo/Sakana Namazu"
       },
@@ -3099,15 +2862,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/sao10k/l3.1-euryale-70b",
-        "displayName": "kilo/Sao10K: Llama 3.1 Euryale 70B v2.2"
-      },
-      "configuredModelId": "6b3e678b-fe86-4549-acb6-a48fddd7370a",
-      "configuredAt": 1790057297233
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/bytedance-seed/seed-2.0-lite",
         "displayName": "kilo/Seed 2.0 Lite"
       },
@@ -3127,7 +2881,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20",
-        "displayName": "kilo/SpaceXAI: Grok 4.20"
+        "displayName": "kilo/SpaceXSI: Grok 4.20"
       },
       "configuredModelId": "b7ce319f-66fc-45cc-b4d3-f93534cb3659",
       "configuredAt": 1790057297233
@@ -3136,19 +2890,10 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-multi-agent",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Multi-Agent"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Multi-Agent"
       },
       "configuredModelId": "1bc713ec-14c0-4599-b39e-40ab7ec94629",
       "configuredAt": 1790057297233
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/stepfun/step-3.5-flash",
-        "displayName": "kilo/Step 3.5 Flash"
-      },
-      "configuredModelId": "3294ad40-2a3b-41ca-bd26-36f47bd4463b",
-      "configuredAt": 1790057297234
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -3158,15 +2903,6 @@
       },
       "configuredModelId": "49ce642a-f015-4fd6-996c-d8f083c38357",
       "configuredAt": 1790057297234
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/tencent/hunyuan-a13b-instruct",
-        "displayName": "kilo/Tencent: Hunyuan A13B Instruct (retires Nov 15)"
-      },
-      "configuredModelId": "62406435-d9f3-48cd-bc72-f5db6cd20178",
-      "configuredAt": 1790057297235
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -3396,15 +3132,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/upstage/solar-mini4",
-        "displayName": "kilo/Upstage: Solar Mini 4"
-      },
-      "configuredModelId": "7c6361c5-a8d0-4c1e-8982-d024b8cc3a6c",
-      "configuredAt": 1790226453897
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/z-ai/glm-5.3-prime",
         "displayName": "kilo/Z.ai: GLM 5.3 Prime"
       },
@@ -3561,15 +3288,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/mistralai/devstral-2512",
-        "displayName": "kilo/Devstral 2"
-      },
-      "configuredModelId": "c60cf118-86d9-4df5-975c-7f2a1974a27c",
-      "configuredAt": 1790314491215
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/fireworks/ember-1",
         "displayName": "kilo/Fireworks: Ember-1"
       },
@@ -3640,38 +3358,11 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/nex-agi/nex-n2.5-mini",
-        "displayName": "kilo/Nex AGI: Nex-N2.5-Mini"
-      },
-      "configuredModelId": "5bd0bf41-5586-4e84-ad06-81b42cb2c54d",
-      "configuredAt": 1790751994245
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/nex-agi/nex-n2.5-pro",
-        "displayName": "kilo/Nex AGI: Nex-N2.5-Pro"
-      },
-      "configuredModelId": "ed8e0581-88a2-4280-9a25-f867ef644c01",
-      "configuredAt": 1790751994245
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/openai/gpt-6.1-sol-pro",
         "displayName": "kilo/OpenAI: GPT-6.1 Sol Pro"
       },
       "configuredModelId": "60eb031c-fa01-486d-a3e9-8ba05c9164d5",
       "configuredAt": 1790751994245
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/unbiased/pareto-26.10-preview",
-        "displayName": "kilo/Pareto 26.10 Preview"
-      },
-      "configuredModelId": "0d5959b2-c524-449e-8cec-d6d95110de42",
-      "configuredAt": 1790925884030
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -3713,7 +3404,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/anthropic/claude-fable-5.2",
-        "displayName": "kilo/Anthropic: Claude Fable 5.2"
+        "displayName": "kilo/Anthropic: Claude Fable 5.2 ($$$$)"
       },
       "configuredModelId": "ecbc594c-b574-4465-b564-a313b54b3e24",
       "configuredAt": 1794553173999
@@ -3744,15 +3435,6 @@
       },
       "configuredModelId": "6008e2e8-35c7-4392-b224-db0fde3d50a2",
       "configuredAt": 1794553174002
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/baidu/ernie-5.5-flash-preview:free",
-        "displayName": "kilo/Baidu: ERNIE-5.5-Flash-Preview (free)"
-      },
-      "configuredModelId": "92e56f0b-a366-4636-a5f9-ac13ae101ef1",
-      "configuredAt": 1794553174005
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -3910,15 +3592,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/inclusionai/ling-3.0-tiny",
-        "displayName": "kilo/inclusionAI: Ling 3.0 Tiny"
-      },
-      "configuredModelId": "82da5542-1182-4df9-8679-5ae9ca52a953",
-      "configuredAt": 1794553174066
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/inclusionai/ling-3.1-flash",
         "displayName": "kilo/inclusionAI: Ling 3.1 Flash"
       },
@@ -3983,27 +3656,9 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/meituan/longcat-2.5",
-        "displayName": "kilo/Meituan: LongCat 2.5"
+        "displayName": "kilo/LongCat 2.5"
       },
       "configuredModelId": "9a2d3aea-9579-4eb7-b8ad-314d21706686",
-      "configuredAt": 1794553174072
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/inception/mercury-3",
-        "displayName": "kilo/Mercury 3"
-      },
-      "configuredModelId": "3e9476f8-0bd2-4cef-8749-2cfbfe9e4bf2",
-      "configuredAt": 1794553174072
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/inception/mercury-coder-small",
-        "displayName": "kilo/Mercury Coder Small Beta (retires Nov 15)"
-      },
-      "configuredModelId": "f41f7225-4d9b-4b7c-a5c6-6e6b97b9bdce",
       "configuredAt": 1794553174072
     },
     {
@@ -4023,33 +3678,6 @@
       },
       "configuredModelId": "e0b761f2-efec-4ece-9132-8ef0adad58ba",
       "configuredAt": 1794553174075
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/minimax/minimax-m2.1-lightning",
-        "displayName": "kilo/MiniMax: MiniMax M2.1 Lightning (retires Nov 18)"
-      },
-      "configuredModelId": "112edc73-1865-4d6b-93a7-567b1fb04742",
-      "configuredAt": 1794553174077
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/minimax/minimax-m2.5-highspeed",
-        "displayName": "kilo/MiniMax: MiniMax M2.5 High Speed (retires Nov 18)"
-      },
-      "configuredModelId": "22bed2ae-5bca-43be-886f-d3c3516bf78b",
-      "configuredAt": 1794553174077
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/minimax/minimax-m2.7-highspeed",
-        "displayName": "kilo/MiniMax: MiniMax M2.7 High Speed (retires Nov 18)"
-      },
-      "configuredModelId": "18a4231f-2cf9-49a4-a2df-2ed3c1a9e848",
-      "configuredAt": 1794553174077
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -4117,24 +3745,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/moondream/moondream3-preview",
-        "displayName": "kilo/Moondream: Moondream 3 Preview"
-      },
-      "configuredModelId": "34f7ab64-580a-4565-a9f2-4c098d10e380",
-      "configuredAt": 1794553174084
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/moondream/moondream3.1-9b-a2b",
-        "displayName": "kilo/Moondream: Moondream 3.1"
-      },
-      "configuredModelId": "6d853dad-70e0-42af-b1e4-07f82e4d3d4b",
-      "configuredAt": 1794553174084
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/moonshotai/kimi-k2.7-code-highspeed",
         "displayName": "kilo/MoonshotAI: Kimi K2.7 Code High Speed"
       },
@@ -4194,15 +3804,6 @@
       },
       "configuredModelId": "49216313-7c69-421c-88a7-fa8b97261d71",
       "configuredAt": 1794553174089
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/nex-agi/nex-n2.6",
-        "displayName": "kilo/Nex AGI: Nex-N2.6"
-      },
-      "configuredModelId": "c3daa844-5868-4465-9da7-0d0c5ab69661",
-      "configuredAt": 1794553174091
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -4298,7 +3899,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/openai/gpt-5.5-fast",
-        "displayName": "kilo/OpenAI: GPT 5.5 (Fast) ($$$$)"
+        "displayName": "kilo/OpenAI: GPT 5.5 (Fast)"
       },
       "configuredModelId": "876e54fd-3708-4348-82e5-87b0ab49fed9",
       "configuredAt": 1794553174095
@@ -4477,33 +4078,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/unbiased/pareto-26.10",
-        "displayName": "kilo/Pareto 26.10"
-      },
-      "configuredModelId": "16a1693f-491e-4694-af07-2a213a9342d4",
-      "configuredAt": 1794553174106
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/unbiased/pareto-26.9",
-        "displayName": "kilo/Pareto 26.9"
-      },
-      "configuredModelId": "a0255636-5a9c-42c9-9910-cdb83ed8c66a",
-      "configuredAt": 1794553174106
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/~unbiased/pareto-latest",
-        "displayName": "kilo/Pareto Latest"
-      },
-      "configuredModelId": "603cee59-0d06-46e1-89ca-377ebd48556c",
-      "configuredAt": 1794553174106
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/particle-ai/particle-1",
         "displayName": "kilo/Particle AI: Particle-1"
       },
@@ -4567,24 +4141,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/qwen/qwen-3-14b",
-        "displayName": "kilo/Qwen: Qwen3-14B"
-      },
-      "configuredModelId": "4a444277-7071-4e6c-be2a-c6e3956fa3bc",
-      "configuredAt": 1794553174112
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "kilo/reflection/beam-free",
-        "displayName": "kilo/Reflection: Beam 1.0 (Free)"
-      },
-      "configuredModelId": "1189b7d0-c222-4cec-8b33-0e6a35c22948",
-      "configuredAt": 1794553174117
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "kilo/reflection/beam-1.0-501b-a23b",
         "displayName": "kilo/Reflection: Beam 1.0 501B A23B"
       },
@@ -4640,7 +4196,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-non-reasoning-beta",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Beta Non-Reasoning"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Beta Non-Reasoning"
       },
       "configuredModelId": "94d174cf-5ad1-4f29-9376-0d51b9b2d5ae",
       "configuredAt": 1794553174122
@@ -4649,7 +4205,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-reasoning-beta",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Beta Reasoning"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Beta Reasoning"
       },
       "configuredModelId": "021412d1-764e-47d2-ba57-adaa0d7f2ec5",
       "configuredAt": 1794553174123
@@ -4658,7 +4214,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-multi-agent-beta",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Multi Agent Beta"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Multi Agent Beta"
       },
       "configuredModelId": "0a91792c-ecca-48c0-8dab-5c5c398bcf8a",
       "configuredAt": 1794553174123
@@ -4667,7 +4223,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-non-reasoning",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Non-Reasoning"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Non-Reasoning"
       },
       "configuredModelId": "888aaaca-86eb-4f9c-a23d-a91fd0d66db0",
       "configuredAt": 1794553174123
@@ -4676,7 +4232,7 @@
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
         "id": "kilo/x-ai/grok-4.20-reasoning",
-        "displayName": "kilo/SpaceXAI: Grok 4.20 Reasoning"
+        "displayName": "kilo/SpaceXSI: Grok 4.20 Reasoning"
       },
       "configuredModelId": "c045d61c-8b88-40f7-9ddb-f0a0eaf6080b",
       "configuredAt": 1794553174123
@@ -4792,15 +4348,6 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "opencode/beam-free",
-        "displayName": "opencode/Beam Free"
-      },
-      "configuredModelId": "cd852fe6-bb3c-49ef-af31-db462ae1c5d5",
-      "configuredAt": 1794553174130
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "opencode/deepseek-v4.1-flash-free",
         "displayName": "opencode/DeepSeek V4.1 Flash Free"
       },
@@ -4819,47 +4366,11 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "opencode/glm-5.3-flash-free",
-        "displayName": "opencode/GLM-5.3-Flash Free"
-      },
-      "configuredModelId": "042d49c2-87a3-40f4-afa0-0062ca1b8aa9",
-      "configuredAt": 1794553174132
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
         "id": "opencode/iceman-free",
         "displayName": "opencode/Iceman Free"
       },
       "configuredModelId": "002c8e5c-6399-40d0-a9b1-517cea7dfac1",
       "configuredAt": 1794553174132
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "opencode/inkling-2-small-free",
-        "displayName": "opencode/Inkling 2 Small Free"
-      },
-      "configuredModelId": "4627a0ce-d521-4417-8c12-0f1ba2a3013a",
-      "configuredAt": 1794553174133
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "opencode/longcat-2.5-free",
-        "displayName": "opencode/LongCat 2.5 Free"
-      },
-      "configuredModelId": "60774ca2-5605-458c-aaa0-ef761d985098",
-      "configuredAt": 1794553174133
-    },
-    {
-      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
-      "info": {
-        "id": "opencode/minimax-m3.1-flash-free",
-        "displayName": "opencode/MiniMax M3.1 Flash Free"
-      },
-      "configuredModelId": "b02d8401-c060-43a2-92b7-f680b1aa177e",
-      "configuredAt": 1794553174133
     },
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
@@ -4873,11 +4384,721 @@
     {
       "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
       "info": {
-        "id": "kilo/inclusionai/ling-3.2-flash:free",
-        "displayName": "kilo/inclusionAI: Ling 3.2 Flash (free)"
+        "id": "kilo/amazon/ergo-1.0:tee",
+        "displayName": "kilo/Amazon Ergo (TEE)"
       },
-      "configuredModelId": "ab29a6a6-cc38-4f96-90b3-1b89168dcb10",
-      "configuredAt": 1794643452679
+      "configuredModelId": "3dd1a6fd-e864-4603-9f21-ef95e5f28ae8",
+      "configuredAt": 1796735604582
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-fable-5.2-fast",
+        "displayName": "kilo/Anthropic: Claude Fable 5.2 (Fast)"
+      },
+      "configuredModelId": "8baa9542-927e-469a-bf51-d792790756f8",
+      "configuredAt": 1796735604585
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-mythos-5",
+        "displayName": "kilo/Anthropic: Claude Mythos 5"
+      },
+      "configuredModelId": "539ed798-fc55-4f98-9b82-d3a526bc2785",
+      "configuredAt": 1796735604586
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-mythos-5.1",
+        "displayName": "kilo/Anthropic: Claude Mythos 5.1"
+      },
+      "configuredModelId": "38730215-7214-40b9-abdf-1f694454a675",
+      "configuredAt": 1796735604586
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-mythos-5.2",
+        "displayName": "kilo/Anthropic: Claude Mythos 5.2"
+      },
+      "configuredModelId": "c51f9f04-6c57-4b24-978f-4ca239da7b59",
+      "configuredAt": 1796735604586
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-opus-4.8-fast",
+        "displayName": "kilo/Anthropic: Claude Opus 4.8 (Fast)"
+      },
+      "configuredModelId": "e688f8ef-97ed-48b0-99b5-6e28c36c82b8",
+      "configuredAt": 1796735604586
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-opus-5-fast",
+        "displayName": "kilo/Anthropic: Claude Opus 5 (Fast)"
+      },
+      "configuredModelId": "fb5db42a-b71c-49b1-af4e-4591e7f9bc70",
+      "configuredAt": 1796735604587
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/anthropic/claude-opus-5.5-fast",
+        "displayName": "kilo/Anthropic: Claude Opus 5.5 (Fast)"
+      },
+      "configuredModelId": "75bf71a9-9229-4b38-8239-215c32784735",
+      "configuredAt": 1796735604587
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/baidu/ernie-5.5-flash-preview",
+        "displayName": "kilo/Baidu: ERNIE-5.5-Flash-Preview"
+      },
+      "configuredModelId": "dc0d72d3-9f34-4d91-a249-9b7fa0e3e6e9",
+      "configuredAt": 1796735604587
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~deepseek/deepseek-flash-latest:tee",
+        "displayName": "kilo/DeepSeek: DeepSeek Flash Latest (TEE)"
+      },
+      "configuredModelId": "0dfbda05-ca54-4f71-9134-6f2e85825e9f",
+      "configuredAt": 1796735604587
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/deepseek/deepseek-v4.1-flash-1017:tee",
+        "displayName": "kilo/DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)"
+      },
+      "configuredModelId": "f0b3d233-c1b1-4410-bce1-312ff7a3ffcf",
+      "configuredAt": 1796735604587
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/amazon/ergo-1.0",
+        "displayName": "kilo/Ergo 1.0"
+      },
+      "configuredModelId": "eb8cb55e-716f-4c78-82b3-ab5f8e773187",
+      "configuredAt": 1796735604588
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/google/gemini-4-neon",
+        "displayName": "kilo/Google: Gemini 4 Neon"
+      },
+      "configuredModelId": "f394b46f-bcf0-45db-985f-4383dd22db44",
+      "configuredAt": 1796735604588
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/google/gemini-4-neon-fast",
+        "displayName": "kilo/Google: Gemini 4 Neon (Fast)"
+      },
+      "configuredModelId": "ee1e445b-12bf-4a10-852e-2bf4cdeabcd1",
+      "configuredAt": 1796735604588
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~google/gemini-carbon-latest",
+        "displayName": "kilo/Google: Gemini Carbon Latest"
+      },
+      "configuredModelId": "e72af6e1-3856-428e-ad0f-02aa54c27691",
+      "configuredAt": 1796735604588
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~google/gemini-hydrogen-latest",
+        "displayName": "kilo/Google: Gemini Hydrogen Latest"
+      },
+      "configuredModelId": "34770a67-83d0-453e-bb56-3b0682472377",
+      "configuredAt": 1796735604588
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~google/gemini-neon-latest",
+        "displayName": "kilo/Google: Gemini Neon Latest"
+      },
+      "configuredModelId": "7408aa77-dca9-4229-b9e8-88a1538fcdb5",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/google/gemma-4-26b-a4b-it:tee",
+        "displayName": "kilo/Google: Gemma 4 26B A4B  (TEE)"
+      },
+      "configuredModelId": "10765971-abb8-4537-a78b-5716ce6d8d3c",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/google/gemma-4-31b-it:free",
+        "displayName": "kilo/Google: Gemma 4 31B (free)"
+      },
+      "configuredModelId": "9e3ca0c0-71ab-4a2f-9a2e-62beea1d748d",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/google/gemma-4-31b-it:tee",
+        "displayName": "kilo/Google: Gemma 4 31B (TEE)"
+      },
+      "configuredModelId": "297adb04-3268-4c95-90a6-8d14ee97559a",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/inclusionai/ling-3.2-air",
+        "displayName": "kilo/inclusionAI: Ling 3.2 Air"
+      },
+      "configuredModelId": "b39ea03d-311d-43c3-bdee-59856c630de4",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/inclusionai/ling-3.2-flash",
+        "displayName": "kilo/inclusionAI: Ling 3.2 Flash"
+      },
+      "configuredModelId": "70b2892e-d220-472a-8c50-e143296b100a",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/inclusionai/lingsante-3.1-air-vl",
+        "displayName": "kilo/inclusionAI: LingSante 3.1 Air VL"
+      },
+      "configuredModelId": "690e0e15-0da4-41c0-8432-85909f0e5d59",
+      "configuredAt": 1796735604589
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/minimax/minimax-m4",
+        "displayName": "kilo/MiniMax: MiniMax M4"
+      },
+      "configuredModelId": "0bcfd46f-969b-4aab-847a-bd1c7ad40d38",
+      "configuredAt": 1796735604590
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/mistralai/pixtral-large-2502",
+        "displayName": "kilo/Mistral: Pixtral Large 2502"
+      },
+      "configuredModelId": "529944a3-a5df-4680-9f3e-329128feda15",
+      "configuredAt": 1796735604590
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~moonshotai/kimi-pro-latest",
+        "displayName": "kilo/MoonshotAI: Kimi Pro Latest"
+      },
+      "configuredModelId": "ebcdb92c-0aba-4efe-90dd-af56752b9b98",
+      "configuredAt": 1796735604590
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-astra",
+        "displayName": "kilo/OpenAI: GPT-6.2 Astra"
+      },
+      "configuredModelId": "af5bd190-b4dd-43e1-864e-9254eb2514d0",
+      "configuredAt": 1796735604591
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-astra-fast",
+        "displayName": "kilo/OpenAI: GPT-6.2 Astra (Fast) ($$$$)"
+      },
+      "configuredModelId": "0089dfc5-5125-42d7-bb89-cec829fef678",
+      "configuredAt": 1796735604591
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-astra-pro",
+        "displayName": "kilo/OpenAI: GPT-6.2 Astra Pro ($$$$)"
+      },
+      "configuredModelId": "22e43b63-0fc4-4ff9-bb91-03d01a8cc012",
+      "configuredAt": 1796735604591
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-sol",
+        "displayName": "kilo/OpenAI: GPT-6.2 Sol"
+      },
+      "configuredModelId": "89dd9bca-130c-46b1-a022-51cbcc6afb96",
+      "configuredAt": 1796735604591
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-sol-fast",
+        "displayName": "kilo/OpenAI: GPT-6.2 Sol (Fast)"
+      },
+      "configuredModelId": "02271209-91c4-4c4f-a568-f61908a9b727",
+      "configuredAt": 1796735604591
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/openai/gpt-6.2-sol-pro",
+        "displayName": "kilo/OpenAI: GPT-6.2 Sol Pro"
+      },
+      "configuredModelId": "0f1cd64e-d895-4c64-b54c-ac7dabdd5dd8",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/qwen/qwen4-35b-a3b",
+        "displayName": "kilo/Qwen: Qwen4 35B A3B"
+      },
+      "configuredModelId": "42273939-a47c-4a9d-a7aa-fcfe4751c40c",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/qwen/qwen4-35b-a3b:tee",
+        "displayName": "kilo/Qwen: Qwen4 35B A3B (TEE)"
+      },
+      "configuredModelId": "132da208-ef49-44ef-97be-4bee9296705a",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/qwen/qwen4-max",
+        "displayName": "kilo/Qwen: Qwen4 Max"
+      },
+      "configuredModelId": "b0d4a5cd-f553-4f0f-a0fe-aea616eb0d35",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/radixark/daisyrose-27b",
+        "displayName": "kilo/RadixArk: DaisyRose 27B"
+      },
+      "configuredModelId": "d4fd9f56-f19f-4ce2-a867-e5cb80c84167",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/recursive/flint-v1.1:free",
+        "displayName": "kilo/Recursive: Flint 1.1 (free)"
+      },
+      "configuredModelId": "32833390-3120-44ab-9791-fc31066884f4",
+      "configuredAt": 1796735604592
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/recursive/flint-v1.1",
+        "displayName": "kilo/Recursive: Flint v1.1"
+      },
+      "configuredModelId": "84973b2c-ff62-418f-a829-afc4a92f7e91",
+      "configuredAt": 1796735604593
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/reflection/beam-contributor",
+        "displayName": "kilo/Reflection: Beam 1.0 Contributor"
+      },
+      "configuredModelId": "a3b3ff65-9d44-4f51-ac5b-0ffcb66fabb8",
+      "configuredAt": 1796735604593
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/scaledown/toolcall",
+        "displayName": "kilo/ScaleDown: Toolcall"
+      },
+      "configuredModelId": "95d75e33-cd1b-424c-b750-8ba221eef32a",
+      "configuredAt": 1796735604593
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/scaledown/toolcall:free",
+        "displayName": "kilo/ScaleDown: Toolcall (free)"
+      },
+      "configuredModelId": "1a167247-4e67-49ed-b681-be3eb31235dc",
+      "configuredAt": 1796735604593
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/stepfun/step-5",
+        "displayName": "kilo/StepFun: Step 5"
+      },
+      "configuredModelId": "e5fec7fc-4f0a-4754-924f-843176ef8f4c",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/subquadratic/subq-savant-1.4",
+        "displayName": "kilo/SubQ Savant 1.4"
+      },
+      "configuredModelId": "724e40cf-dc65-4c0c-98b3-a5af0ae40b4c",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/tencent/hy4-flash",
+        "displayName": "kilo/Tencent: Hy4 flash"
+      },
+      "configuredModelId": "85404d30-0493-4f9d-8809-97614b7592bc",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/thinkingmachines/inkling-2-mini",
+        "displayName": "kilo/Thinking Machines: Inkling 2 Mini"
+      },
+      "configuredModelId": "e9913704-5e8d-458c-8186-397e18d04315",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/thinkingmachines/inkling-2-mini:tee",
+        "displayName": "kilo/Thinking Machines: Inkling 2 Mini (TEE)"
+      },
+      "configuredModelId": "8bc417b4-84c9-4254-8c49-459e2d93ac8c",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/stealth/tinsel-alpha",
+        "displayName": "kilo/Tinsel Alpha"
+      },
+      "configuredModelId": "3aa9a161-6918-44d6-b31f-9f1e5ce9e3e4",
+      "configuredAt": 1796735604594
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/tngtech/deepseek-r1t2-chimera",
+        "displayName": "kilo/TNG: DeepSeek R1T2 Chimera"
+      },
+      "configuredModelId": "d63bdb8b-c660-44e5-bb51-e3b8cd92344c",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/upstage/solar-mini-4-5",
+        "displayName": "kilo/Upstage: Solar Mini 4.5"
+      },
+      "configuredModelId": "2b9ad160-7ae9-4e1f-947d-0a082a893bc1",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/upstage/solar-pro-4-contributor",
+        "displayName": "kilo/Upstage: Solar Pro 4 Contributor"
+      },
+      "configuredModelId": "f6bbf80a-d9b2-4d28-8442-265c4821df5d",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/xiaomi/mimo-v2.6-flash-mopd",
+        "displayName": "kilo/Xiaomi: MiMo-V2.6-Flash-MOPD"
+      },
+      "configuredModelId": "63f45e1d-e4fa-458f-9f1c-7eda89ab4477",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/z-ai/glm-5.1:tee",
+        "displayName": "kilo/Z.ai: GLM 5.1 (TEE)"
+      },
+      "configuredModelId": "330a261b-2c4c-4c32-adab-d99cd152ac96",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/z-ai/glm-5.3-flash:tee",
+        "displayName": "kilo/Z.ai: GLM 5.3 Flash (TEE)"
+      },
+      "configuredModelId": "2a7f5254-fe39-4683-a705-78b8580c844d",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/z-ai/glm-5.4",
+        "displayName": "kilo/Z.ai: GLM 5.4"
+      },
+      "configuredModelId": "03a2628e-22b8-40b6-b92f-48145b35bff0",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "kilo/~z-ai/glm-flash-latest:tee",
+        "displayName": "kilo/Z.ai: GLM Flash Latest (TEE)"
+      },
+      "configuredModelId": "42ec415a-b40b-4773-9179-dda853dd7ee8",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "ollama/qwen3:4b",
+        "displayName": "ollama/qwen3:4b"
+      },
+      "configuredModelId": "b72bb942-535f-46d6-94bf-9375a8e175cd",
+      "configuredAt": 1796735604595
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "opencode/hy4-flash-free",
+        "displayName": "opencode/Hy4 flash Free"
+      },
+      "configuredModelId": "0764a1d0-1042-441f-8f67-ba5cbdff565b",
+      "configuredAt": 1796735604596
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "opencode/seaglass-alpha-free",
+        "displayName": "opencode/Seaglass Alpha Free"
+      },
+      "configuredModelId": "6a3b8dad-a16a-47a0-a8f5-9b3b301f8481",
+      "configuredAt": 1796735604596
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "opencode/subq-savant-1.4-free",
+        "displayName": "opencode/SubQ Savant 1.4 Free"
+      },
+      "configuredModelId": "2ddaa28e-d301-40a8-b548-c38e82cb582a",
+      "configuredAt": 1796735604596
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "opencode/tidepool-alpha-free",
+        "displayName": "opencode/Tidepool Alpha Free"
+      },
+      "configuredModelId": "3bac916d-721d-426e-a872-d589671e9524",
+      "configuredAt": 1796735604596
+    },
+    {
+      "providerId": "0142532b-37e2-4b8d-8e25-751268006ee0",
+      "info": {
+        "id": "opencode/tinsel-alpha-free",
+        "displayName": "opencode/Tinsel Alpha Free"
+      },
+      "configuredModelId": "f5c57890-930e-43a4-8886-1df19eec4576",
+      "configuredAt": 1796735604596
+    },
+    {
+      "configuredModelId": "4be58409-28d2-4b10-8551-9ec393259936",
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "info": {
+        "id": "gemini-4-neon",
+        "displayName": "Gemini 4 Neon",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1048576,
+          "output": 65536
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-18",
+        "cost": {
+          "input": 3,
+          "output": 15,
+          "cacheRead": 0.15
+        }
+      },
+      "configuredAt": 1796736126919
+    },
+    {
+      "configuredModelId": "cda1bf02-f54e-4d91-b91f-58a373050120",
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "info": {
+        "id": "gemini-4-hydrogen",
+        "displayName": "Gemini 4 Hydrogen",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1048576,
+          "output": 65536
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-12",
+        "cost": {
+          "input": 1.5,
+          "output": 7.5,
+          "cacheRead": 0.075
+        }
+      },
+      "configuredAt": 1796736126919
+    },
+    {
+      "configuredModelId": "4c892a8f-aee1-49e4-b972-a7d0edb1ff75",
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "info": {
+        "id": "gemini-4-carbon",
+        "displayName": "Gemini 4 Carbon",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1048576,
+          "output": 32768
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-10",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.2
+        }
+      },
+      "configuredAt": 1796736126919
+    },
+    {
+      "configuredModelId": "3e54d29b-9729-45de-8314-63e7e62dc4d1",
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "info": {
+        "id": "gemini-4-argon",
+        "displayName": "Gemini 4 Argon",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1048576,
+          "output": 32768
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-10-13",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.2
+        }
+      },
+      "configuredAt": 1796736126919
+    },
+    {
+      "configuredModelId": "8384fed0-8253-4749-bd80-847dd5193164",
+      "providerId": "5a1ad9a0-75db-4d4f-9e51-e59705bac79f",
+      "info": {
+        "id": "gemini-embedding-001",
+        "displayName": "Gemini Embedding 001",
+        "modalities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 2048,
+          "output": 1
+        },
+        "reasoning": false,
+        "toolCall": false,
+        "isEmbedding": true,
+        "releaseDate": "2025-07-14",
+        "cost": {
+          "input": 0.15,
+          "output": 0
+        }
+      },
+      "configuredAt": 1796736263280
+    },
+    {
+      "configuredModelId": "fc357ac8-9707-4998-b12f-ed102403c470",
+      "providerId": "d97291bc-ad28-47dc-8e83-49a54302fc4b",
+      "info": {
+        "id": "qwen3:4b",
+        "displayName": "qwen3:4b"
+      },
+      "configuredAt": 1796736349236
     }
   ],
   "backends": {
@@ -4888,7 +5109,12 @@
         "8e1fb990-2886-4b83-9d60-b5ed39f388eb",
         "ed1235e8-1858-434f-b9ac-a5e20127294f",
         "bf756d7f-39e4-417e-9587-87d709b0e553",
-        "6a1a8245-1aca-4cb1-9e0c-d4443fcf6847"
+        "6a1a8245-1aca-4cb1-9e0c-d4443fcf6847",
+        "4be58409-28d2-4b10-8551-9ec393259936",
+        "cda1bf02-f54e-4d91-b91f-58a373050120",
+        "4c892a8f-aee1-49e4-b972-a7d0edb1ff75",
+        "3e54d29b-9729-45de-8314-63e7e62dc4d1",
+        "fc357ac8-9707-4998-b12f-ed102403c470"
       ]
     },
     "opencode": {
@@ -4907,7 +5133,15 @@
         "e0c8d0b8-74ad-4bcd-a612-40281eae6e65",
         "ed1235e8-1858-434f-b9ac-a5e20127294f",
         "bf756d7f-39e4-417e-9587-87d709b0e553",
-        "6a1a8245-1aca-4cb1-9e0c-d4443fcf6847"
+        "6a1a8245-1aca-4cb1-9e0c-d4443fcf6847",
+        "c460398f-c5a4-4ed9-8058-c3d53cba750f",
+        "4be58409-28d2-4b10-8551-9ec393259936",
+        "cda1bf02-f54e-4d91-b91f-58a373050120",
+        "4c892a8f-aee1-49e4-b972-a7d0edb1ff75",
+        "3e54d29b-9729-45de-8314-63e7e62dc4d1",
+        "fc357ac8-9707-4998-b12f-ed102403c470",
+        "b72bb942-535f-46d6-94bf-9375a8e175cd",
+        "03a2628e-22b8-40b6-b92f-48145b35bff0"
       ]
     }
   },
@@ -5053,12 +5287,29 @@
     ],
     "defaultEnabledIds": [
       "copilot-plus-flash",
-      "glm-5.2",
       "glm-5.3-flash",
-      "deepseek-v4-pro",
-      "deepseek-v4.1-flash",
-      "minimax-m3"
+      "deepseek-v4.1-flash"
     ]
+  },
+  "copilotPlusModelChoices": {
+    "chat": {
+      "copilot-plus-flash": true,
+      "glm-5.2": true,
+      "deepseek-v4-pro": true,
+      "glm-5.3-flash": true,
+      "deepseek-v4.1-flash": true,
+      "minimax-m3": true,
+      "mimo-v2.6-flash": false
+    },
+    "opencode": {
+      "copilot-plus-flash": true,
+      "glm-5.2": true,
+      "deepseek-v4-pro": true,
+      "glm-5.3-flash": true,
+      "deepseek-v4.1-flash": true,
+      "minimax-m3": true,
+      "mimo-v2.6-flash": true
+    }
   },
   "connectors": [],
   "customConnectors": [],
@@ -5077,6 +5328,6 @@
   "selfHostUrl": "",
   "selfHostApiKey": "",
   "_keychainVaultId": "f209b01a",
-  "settingsVersion": 16,
+  "settingsVersion": 17,
   "miyoConnectionMode": "local"
 }

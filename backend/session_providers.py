@@ -233,7 +233,12 @@ def _parse_codex_entry(entry: dict) -> SessionMessage | None:
     return None
 
 
-def _codex_file_record(base: Path, path: Path) -> SessionRecord:
+def codex_filename_id(path: Path) -> str:
+    match = _CODEX_ROLLOUT_RE.match(path.name)
+    return match.group(5) if match else path.stem
+
+
+def codex_file_record(base: Path, path: Path) -> SessionRecord:
     stat = path.stat()
     match = _CODEX_ROLLOUT_RE.match(path.name)
     if match:
@@ -253,7 +258,7 @@ def _codex_file_record(base: Path, path: Path) -> SessionRecord:
 def discover_codex_sessions(base_path: Path | str) -> list[SessionRecord]:
     """Discover Codex CLI ``rollout-*.jsonl`` sessions under ``base_path``."""
     base = Path(base_path)
-    return [read_codex_transcript(_codex_file_record(base, path)).record for path in sorted(base.rglob('rollout-*.jsonl'))]
+    return [read_codex_transcript(codex_file_record(base, path)).record for path in sorted(base.rglob('rollout-*.jsonl'))]
 
 
 def find_codex_replay_source(base: Path, session_id: str, source_key: str, max_bytes: int) -> SessionTranscript:
@@ -265,7 +270,7 @@ def find_codex_replay_source(base: Path, session_id: str, source_key: str, max_b
             resolved = path.resolve(strict=True)
             if not resolved.is_relative_to(base) or not resolved.is_file():
                 continue
-            provisional = _codex_file_record(base, path)
+            provisional = codex_file_record(base, path)
             with resolved.open('rb') as handle:
                 header = json.loads(handle.readline(64 * 1024))
             if isinstance(header, dict) and header.get('type') == 'session_meta' and isinstance(header.get('payload'), dict):

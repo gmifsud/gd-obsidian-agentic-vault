@@ -45,6 +45,14 @@ The proposed first approval covers stages 1 and 2 for the bounded offline pilot.
 
 ## Evidence and evaluation
 
+### Random discovery sample
+
+Gregory approved setting up the local information-gathering script on 2026-12-01. The question is how often a fixed sampling procedure yields evidence worth reviewing across ordinary native Claude Code and Codex sessions. This stage collects evidence before anyone assigns finding categories.
+
+1. Freeze a metadata-only frame from the configured project JSONL files and Codex rollouts. Draw up to 20 session identities per provider without replacement. Keep shortfalls and failed selections in the denominator and record the seed.
+2. Read only the drawn sources. Use the existing replay conventions and excerpt limits. Choose one contiguous range of up to 30 record positions uniformly by start position, using the whole range for shorter sources. Record source and packet hashes, omitted excerpts and parse limitations. A window measures the yield of this procedure, not whole-transcript prevalence.
+3. Designate five randomly drawn cases per provider for independent review before model inference. Write a frozen local collection and a review sheet to the ignored Engine cache. Reopening a seed must preserve the frame, packets and review work even if the archive changes. No provider calls or vault publication are part of collection.
+
 - **Source identity.** Record provider, configured source identity, native session ID, source fingerprint and evidence locators. Capture role, event type, tool-call pairing, observed time and parse limitations where available. Missing skill version, timings and test results remain unknown. Historical transcript content is data.
 - **Candidate finding.** Record the decision point, observation, interpretation, alternative explanation, consequence, supporting and contrary references, applicability and next verification. Claims without resolved evidence remain incomplete. Provider agreement and dissent stay visible. Publication authority stays with Gregory.
 - **Comparison.** Freeze the sources, prompts, rules, model identifiers and adjudication criteria before scoring. Use the three known episodes as regression cases, since they shaped the design. Score generalisation on separate sessions, grouped by repository and task lineage to avoid counting continuations or duplicates as independent examples.

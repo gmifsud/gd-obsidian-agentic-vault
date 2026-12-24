@@ -4,6 +4,7 @@ rich
 pyyaml
 python-dotenv
 requests
+cryptography  # local read-only decryption of Cursor agent blobs
 
 # Optional (for vector search — install separately if needed)
 # sqlite-vec

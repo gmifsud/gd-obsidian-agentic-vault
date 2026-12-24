@@ -1,0 +1,2 @@
+{"type":"user","sessionId":"cc-demo","agentId":"worker","isSidechain":true,"message":{"role":"user","content":"Check the worker context."}}
+{"type":"assistant","sessionId":"cc-demo","agentId":"worker","message":{"role":"assistant","content":[{"type":"text","text":"Worker response."}]}}

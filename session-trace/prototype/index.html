@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Trace · Investigation</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17263a;--sub:#55667a;--line:#dce3eb;--bg:#f6f8fb;--teal:#006e65;--pale:#e5f6f2;--nav:#122439;--blue:#3358a8;--purple:#6854a2;--red:#a2392e;--mono:Consolas,"SFMono-Regular",monospace}
+body{margin:0;font:14px/1.48 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:white}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;background:none;padding:0;text-align:left}button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){background:#eaf0f6}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #3095d2;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.55px;line-height:1.28}h2{font-size:15px;letter-spacing:-.2px}h3{font-size:14px}
+svg{display:block;flex-shrink:0}small,.muted{color:var(--sub);font-size:12px}code,kbd,.mono,time{font-family:var(--mono);font-size:12px}code{overflow-wrap:anywhere}
+.row,.btn,.icon,.pill,.brand,.tabs,.tool,.line,.provider,.sectionTitle,.node{display:flex;align-items:center;gap:8px}
+.between,.sectionTitle{justify-content:space-between}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}.hidden,[hidden]{display:none!important}
+.btn,.icon,.pill,kbd,select{border:1px solid var(--line);border-radius:7px;background:white;font-size:13px;font-weight:500;white-space:nowrap}
+.btn,select{padding:7px 11px;min-height:34px}.btn.primary{background:var(--teal);color:white;border-color:var(--teal)}.btn.primary:hover{background:#00544c}
+.icon{justify-content:center;width:32px;height:32px;flex-shrink:0}.flat{border-color:transparent;background:transparent}.link{color:var(--teal);font-weight:600;font-size:13px;border-radius:4px;padding:4px}
+.pill{display:inline-flex;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;gap:5px;border:none;background:#edf1f6;color:#485b72}
+.teal{background:var(--pale);color:var(--teal)}.purple{background:#f0edff;color:var(--purple)}.err{background:#ffede9;color:var(--red)}.amber{background:#fff2d6;color:#885417}
+#app{height:100dvh;display:flex;flex-direction:column;min-height:420px}
+header{background:var(--nav);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;min-height:64px;padding:0 24px;gap:14px}
+.brand{font-size:19px;font-weight:650;letter-spacing:-.6px;gap:11px}.logo{border-radius:10px;background:#67e1cb;color:var(--nav);padding:5px}
+.tabs{gap:4px}.tabs button{padding:10px 16px;font-weight:500;border-radius:7px;color:#c3d0de;display:flex;gap:8px;align-items:center}
+header button:hover:not(:disabled),.tabs button[aria-current=page]{background:#2b4157;color:white}.tabs button[aria-current=page] svg{color:#81e7d4}
+header .right{justify-content:flex-end;color:#d0dbe6;font-size:12px}.right .icon{color:white;border-color:#446078}
+.count{background:#edf1f6;color:#465b71;padding:1px 7px;border-radius:12px;font-size:12px;font-weight:600}.tabs .count{background:#435a71;color:white}
+#tools{display:flex;align-items:center;gap:10px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.search{flex:1;min-width:230px;border:1px solid #b7c5d4;border-radius:8px;display:flex;align-items:center;padding:0 11px;gap:9px;color:var(--sub);box-shadow:0 1px 2px #12243908}
+.search:focus-within{box-shadow:0 0 0 3px #00857722;border-color:var(--teal)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;height:39px;font-size:15px;color:var(--ink)}.search input:focus-visible{outline:0}
+kbd{padding:2px 6px;font-size:11px;color:var(--sub);background:var(--bg)}
+select{max-width:155px;height:40px;padding-right:6px}select.active{background:var(--pale);color:var(--teal);border-color:#86c7b9}
+#layout{display:grid;grid-template-columns:clamp(290px,24vw,390px) minmax(0,1fr) clamp(276px,22vw,355px);flex:1;min-height:0}
+#layout.wide{grid-template-columns:clamp(290px,24vw,390px) minmax(0,1fr)}
+#layout.wide aside{display:none}
+#results,main,aside{overflow:auto;min-width:0;scrollbar-width:thin;scrollbar-color:#c5d2df transparent}
+#results{border-right:1px solid var(--line);background:var(--bg)}aside{border-left:1px solid var(--line);background:#fbfcfe}
+.listhead{padding:18px 17px 12px}.listhead p{margin-top:5px}.cap{font-size:11px;font-weight:650;color:var(--sub);letter-spacing:1px;text-transform:uppercase}
+.date{padding:13px 18px 7px}.hit{position:relative;margin:0 9px 5px;border:1px solid transparent;border-radius:9px}
+.hit.current{background:#ebf8f6;border-color:#93cfc4;box-shadow:inset 3px 0 var(--teal)}
+.hit>button{padding:12px 13px;width:100%;border-radius:9px}.hit .row:first-child{padding-right:25px}
+.hit h3{margin:6px 0 3px;line-height:1.35}.snippet{font-size:12px;line-height:1.55;color:#526174;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+mark{color:#674605;background:#ffedab;border-radius:3px;padding:0 1px}
+.branch{margin-top:9px;color:var(--sub);font-size:12px;gap:5px}.branch code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.provider{gap:6px;font-size:12px;font-weight:600}.provider.claude{color:#a34826}.provider.codex{color:#2255a0}
+.check{position:absolute;right:5px;top:6px;display:grid;place-items:center;width:32px;height:32px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);width:15px;height:15px;cursor:pointer}
+.empty{padding:30px 20px;display:grid;gap:12px;justify-items:start}
+.mainhead{padding:21px 24px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}
+.meta{gap:9px;margin:9px 0 0;color:var(--sub);font-size:12px}.meta .row{gap:5px}.dot{color:#96a5b6}
+.matchbar{padding:9px 24px;gap:6px;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub);background:#fbfcfe}
+.matchbar .icon{height:26px;width:28px}.matchbar b{color:var(--ink)}
+.events{padding:12px 20px 36px 16px}
+.event{display:grid;grid-template-columns:48px 31px minmax(0,1fr);gap:10px;position:relative;padding:6px 0;scroll-margin:135px 0 32px}
+.event time{color:var(--sub);padding-top:11px;text-align:right}
+.track{position:relative;display:flex;justify-content:center;padding-top:5px}
+.track:after{content:'';position:absolute;top:34px;bottom:-18px;border-left:1px solid #ced8e2}.event:last-child .track:after{display:none}
+.badge{height:29px;width:29px;display:grid;place-items:center;color:var(--blue);background:#eaf1ff;border-radius:50%}
+.assistant .badge{color:var(--teal);background:var(--pale)}.call .badge,.result .badge,.summary .badge{background:#edf1f6;color:#506078}
+.failure .badge{background:#ffede9;color:var(--red)}
+.bubble{border:1px solid transparent;border-radius:9px;min-width:0;padding:9px 12px 11px}
+.bubble>button:first-child{width:100%;border-radius:4px}.bubble>button:first-child:hover{background:transparent;text-decoration:underline;text-underline-offset:3px}
+.bubble p{line-height:1.6;margin-top:5px;overflow-wrap:anywhere;color:#33465a}.bubble strong{font-size:13px}
+.call .bubble,.result .bubble,.summary .bubble{border-color:var(--line);background:#f8fafc}.failure .bubble{background:#fff8f6;border-color:#f0d7d0}
+.event.selected .bubble{background:#effaf8;border-color:#84c9bd}.event.selected .bubble strong{color:var(--teal)}
+.detail{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.detail .link{font-size:12px}.footnote{border-left:3px solid #d2a353;padding:5px 10px;margin-top:9px;color:#80501a;background:#fff8e9;font-size:12px}
+aside section{padding:19px 18px;border-bottom:1px solid var(--line)}aside h2{margin-bottom:13px}
+.tree{margin:9px 0 5px 9px;border-left:1px solid #acc1d1;padding-left:17px}
+.tree button{position:relative;padding:7px 5px;width:100%;border-radius:6px}.tree button:before{content:'';position:absolute;top:20px;left:-18px;width:16px;border-top:1px solid #acc1d1}
+.tree small,.related small{display:block;margin-top:4px}.tree strong,.related strong{font-size:13px;line-height:1.35;display:block}
+.related{padding:12px;margin:9px 0;border-radius:8px;width:100%;border:1px solid var(--line);background:white}
+.related strong{margin:6px 0}.related .pill{white-space:normal}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 15px;margin:8px 0;font-size:12px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+footer{padding:7px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);background:var(--bg)}
+#mobile{display:none}
+.graph{position:relative;margin:12px 20px;height:405px;background:radial-gradient(#d7e1eb 1px,transparent 1px) 0 0/19px 19px;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.canvas{position:relative;height:100%;min-width:650px}.canvas>svg{width:100%;height:100%;position:absolute}
+.node{position:absolute;transform:translate(-50%,-50%);flex-direction:column;align-items:stretch;width:25%;padding:11px 12px;border:1px solid #adbed1;box-shadow:0 2px 6px #24364e10;background:white;border-radius:10px;font-size:13px;line-height:1.3}
+.node.root{background:#def5f0;border:2px solid var(--teal)}.node.chosen{box-shadow:0 0 0 3px #8f80cd55;border-color:#796ac0}
+.edge{position:absolute;transform:translate(-50%,-50%);border:1px solid currentColor;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:600}
+.edge.purple{border-style:dashed}.legend{display:inline-block;width:25px;border-top:2px solid var(--teal)}.legend.inferred{border-top:2px dashed var(--purple)}
+.panel{margin:15px 20px;padding:16px;border:1px solid var(--line);border-radius:10px}.panel p{margin:9px 0;color:var(--sub)}
+.gridwrap{overflow:auto;padding:20px}table{width:100%;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:15px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-width:190px}
+th{background:var(--bg)}th:first-child{min-width:120px;width:125px;font-size:13px}tr:last-child>*{border-bottom:0}tr>*:last-child{border-right:0}
+td button{display:block;width:100%;border-radius:5px;line-height:1.55;font-size:13px}td .link{display:block;margin-top:6px;padding:0}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:min(460px,92vw);color:inherit;padding:23px;box-shadow:0 14px 70px #11243d33}
+dialog::backdrop{background:#10243666}dialog p{margin:14px 0}dialog dl{font-size:14px}
+#notice{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--nav);color:white;padding:10px 17px;z-index:5;border-radius:8px;max-width:95vw;overflow-wrap:anywhere}
+@media(max-width:1140px){#layout{grid-template-columns:270px minmax(0,1fr) 248px}.mainhead{padding:16px}.events{padding:8px 12px 30px 6px}.event{gap:6px;grid-template-columns:40px 30px minmax(0,1fr)}aside section{padding:16px 13px}#tools{gap:6px;padding:11px 12px}select{max-width:128px}.brand{font-size:17px}.tabs button{padding:9px 11px}}
+@media(max-width:980px){
+header{grid-template-columns:1fr auto;gap:8px;padding:10px 14px}.tabs{grid-row:2;grid-column:1/-1;justify-content:center}.right{grid-column:2;grid-row:1}
+#tools{flex-wrap:wrap}.search{flex-basis:100%}#tools select{flex:1;min-width:90px;max-width:none;height:34px;font-size:12px;padding:5px}
+#layout,#layout.wide{display:block}#layout>*{height:100%;display:none}#layout[data-pane=results] #results,#layout[data-pane=main] main,#layout[data-pane=side] aside{display:block}
+#mobile{display:flex;justify-content:center;gap:10px;padding:6px;border-bottom:1px solid var(--line)}
+#mobile button[aria-pressed=true]{color:white;background:var(--teal)}footer{display:none}.mainhead{position:static}.event{scroll-margin:10px}
+}
+@media(max-width:550px){body{font-size:13px}.tabs button{padding:8px;font-size:12px}#tools select{min-width:29%}.brand{font-size:16px}.right{font-size:11px!important}.mainhead{padding:13px}h1{font-size:18px}.matchbar{padding:7px 12px}.event{grid-template-columns:30px minmax(0,1fr)}.event time{position:absolute;top:33px;left:0;font-size:10px;background:white;z-index:1}.panel,.graph{margin:10px}.gridwrap{padding:10px}.tabs{justify-content:space-between}.tabs button svg{display:none}.event .bubble{padding:9px}.graph{height:335px}.btn{font-size:12px;padding:7px 9px}}
+@media(max-width:980px){footer.row{display:none}.mainhead .row{flex-wrap:wrap}}
+@media(max-width:760px){
+.graph{display:none}.panel{padding:14px}.gridwrap{padding:8px}
+th,td{padding:10px;min-width:170px}th:first-child{min-width:88px;position:sticky;left:0;box-shadow:1px 0 var(--line);font-size:12px}
+#layout.wide main:has(.graph){display:flex;flex-direction:column}
+#layout.wide[data-pane=results] main:has(.graph){display:none}
+main:has(.graph) .panel:last-child{order:-1}main:has(.graph) .mainhead{order:-2}
+}
+@media(min-width:761px){.canvas{min-width:825px}}
+</style></head>
+<body>
+<div id="app">
+<header><div class="brand"><div class="logo" data-icon="branch" data-size="24"></div>Session Trace</div>
+<nav id="tabs" class="tabs" aria-label="Investigation views"></nav>
+<div class="row right"><span data-icon="database"></span> Synthetic data <button class="icon flat" data-do="help" aria-label="Help and shortcuts" title="Help and shortcuts (?)" data-icon="help"></button></div></header>
+<div id="tools" role="search">
+<label class="search"><span data-icon="search" data-size="19"></span><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search synthetic events" placeholder="Search events, files, tools…"><kbd>Ctrl K</kbd></label>
+<select id="provider" aria-label="Provider"></select><select id="repo" aria-label="Repository"></select><select id="branch" aria-label="Branch"></select><select id="day" aria-label="Date"></select><select id="kind" aria-label="Event type"></select>
+<button class="link" data-do="reset">Reset</button></div>
+<nav id="mobile" aria-label="Workspace panes"></nav>
+<div id="layout"><section id="results" aria-label="Session results"></section><main id="main" tabindex="-1"></main><aside id="side" aria-label="Connections and source"></aside></div>
+<footer class="row between"><span class="row" id="status" role="status"></span><span class="row"><span data-icon="lock"></span> Offline prototype · No live transcripts</span></footer>
+</div>
+<div id="notice" role="status" hidden></div>
+<dialog id="help"><div class="sectionTitle"><h2>Explore the sample investigation</h2><button class="icon" data-do="close" aria-label="Close help" data-icon="x"></button></div>
+<p>Find the startup failure, follow its tool result and decide whether the fix was verified. Expand Workers or open Graph to inspect who investigated it. Tick two or three sessions to compare evidence.</p>
+<p>Search uses a case-insensitive substring in sample event text. Filters apply to results. Following a link keeps the full conversation available.</p>
+<dl><dt>Ctrl / ⌘ K</dt><dd>Focus search</dd><dt>Enter in search</dt><dd>Open first match</dd><dt>J / K</dt><dd>Next / previous match</dd><dt>Alt + ←</dt><dd>Return to previous view</dd><dt>?</dt><dd>Open help</dd></dl>
+<p class="muted">All examples are fictional. The browser keeps changes in memory until reload. No model, server or database is connected. Copy reference writes only the selected sample ID.</p></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+branch:'M6 3v12m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6Zm0 0c0-6 12 0 12-6m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z',
+timeline:'M5 5h.01M5 12h.01M5 19h.01M5 7v3m0 4v3M10 5h10M10 12h7m-7 7h10',
+graph:'M12 8v3M5 15v-4h14v4M9 2h6v6H9zM2 15h6v6H2zM16 15h6v6h-6z',
+compare:'M3 4h7v16H3zM14 4h7v16h-7z',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6',
+database:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01',
+lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a8 5 0 0 1 16 0v2',
+assistant:'M10 3c0 6 2 9 8 9-6 0-8 3-8 9 0-6-2-9-8-9 6 0 8-3 8-9ZM19 2v6m-3-3h6',
+call:'M3 5h18v14H3zM7 9l3 3-3 3m6 0h4',result:'M5 12l5 5L20 6',
+error:'M12 3 2 21h20L12 3Zm0 7v4m0 3h.01',summary:'M4 5h16M4 12h16M4 19h10',
+copy:'M9 9h12v12H9zM5 15H3V3h12v2',x:'M5 5l14 14M5 19 19 5',
+up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',back:'M21 12H3m7-7-7 7 7 7',
+folder:'M2 5h8l2 3h10v12H2z',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
+claude:'M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18',
+codex:'M12 2 22 8v9l-10 5-10-5V8zM7 10l3 3-3 3m6 0h4'
+};
+const icon=(name,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon,n.dataset.size||16));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const labels={user:'You',assistant:'Assistant',call:'Tool call',result:'Tool result',summary:'Summary boundary'};
+const sessions=[
+['A1','Claude','Startup authentication failure','platform-api','fix/auth-startup',12,'09:14',[
+['user','Why does DefaultAzureCredential fail during startup on the staging slot? Check the identity configuration for AUTH-42.'],
+['assistant','I’ll split the investigation between the API configuration and the deployment settings.'],
+['call','Bash','dotnet test · authentication suite'],
+['result','Authentication test failed. The expected credential was unavailable.','Error recorded'],
+['assistant','The API and the staging slot use different client IDs. I’ll check which value reaches the credential chain.'],
+['user','Did the change to DefaultAzureCredential make it to staging?'],
+['assistant','I updated the configuration locally. I haven’t verified the deployment.','Claim'],
+['summary','Earlier conversation compacted. Quoted material is excluded from search.']]],
+['B2','Codex','Credential chain fallback','platform-api','feature/identity',12,'08:32',[
+['user','Investigate the DefaultAzureCredential fallback in Identity.cs for AUTH-42.'],
+['assistant','I’ll isolate the credential selection with a focused test.'],
+['call','shell','Run identity tests'],['result','The tool returned a result. Exit status was not recorded.','Unknown outcome'],
+['assistant','I fixed the fallback in Identity.cs.','Claim']]],
+['C3','Claude','API configuration review','platform-api','fix/auth-startup',12,'09:16',[
+['user','Check how Identity.cs constructs DefaultAzureCredential.'],
+['assistant','I’ll inspect how the API reads the client ID.'],
+['call','Read','Review Identity.cs'],['result','Tool returned without a reported error.','No error reported'],
+['assistant','The local settings override the staging client ID.','Claim']]],
+['D4','Claude','Staging slot settings','infra','ops/staging',12,'09:17',[
+['user','Trace the staging slot settings behind AUTH-42.'],
+['call','Read','Inspect the deployment template'],['result','Tool returned without a reported error.','No error reported'],
+['assistant','The slot has a different identity configured.','Claim']]],
+['E5','Codex','Managed identity regression','platform-api','main',11,'16:08',[
+['user','Check whether DefaultAzureCredential changed after the SDK update.'],
+['assistant','I’ll rerun the identity tests against the previous dependency set.'],
+['call','shell','Run regression tests'],['result','Authentication test failed. The expected credential was unavailable.','Error recorded'],
+['assistant','I reproduced the issue locally.','Claim']]],
+['F6','Codex','Isolate SDK version','platform-api','test/sdk-pin',11,'16:34',[
+['user','Check whether DefaultAzureCredential changed after the SDK update.'],
+['assistant','I’ll pin the SDK on a separate worktree.'],
+['call','shell','Check the pinned dependency'],['assistant','Waiting for the tool result.']]],
+['G7','Claude','Review identity rollout','infra','ops/staging',10,'14:05',[
+['user','Review staging identity settings for AUTH-42.'],['assistant','I’ll compare the two slot templates.'],
+['call','Read','Review slot settings'],['result','A result is recorded. No status is available.','Unknown outcome']]],
+['H8','Claude','Check slot permissions','infra','ops/roles',10,'14:12',[
+['user','Check the role assignment for the staging identity.'],['assistant','This worker has two possible coordinators in the sample history.']]]
+].map(([id,provider,title,repo,branch,day,start,events])=>({id,provider,title,repo,branch,day,start,
+events:events.map(([kind,text,note],i)=>({kind,text,note,ref:`demo-${id}-${String(i+1).padStart(2,'0')}`,
+ time:start.slice(0,3)+String(+start.slice(3)+i).padStart(2,'0')}))})).sort((a,b)=>b.day-a.day||b.start.localeCompare(a.start));
+const get=id=>sessions.find(s=>s.id===id);
+const edges=[
+['A1','C3','Worker','Recorded','The coordinator delegation record and this worker share agent ID api-01.',1,0],
+['A1','D4','Worker','Recorded','The delegation record names the staging worker slot-02.',1,0],
+['A1','B2','Same ticket','Inferred','Both requests mention AUTH-42. Neither session records a handoff to the other.',0,0],
+['A1','E5','Same error','Inferred','Both recorded the same credential failure signature. A common cause is unverified.',3,3],
+['E5','F6','Fork','Recorded','The fork metadata names E5. The first request was inherited and is counted in both sessions.',0,0],
+['B2','C3','Same file','Inferred','Both requests mention Identity.cs. File contents may differ across worktrees.',0,0],
+['G7','H8','Possible worker','Ambiguous','Two coordinator candidates share the available identity. No unique delegation is recorded.',0,0],
+['D4','H8','Possible worker','Ambiguous','This is the other candidate for H8. Directory overlap alone cannot establish delegation.',0,0],
+['G7','A1','Same ticket','Inferred','The requests share AUTH-42 but occurred on different days.',0,0]
+].map(([a,b,label,type,why,ai,bi],index)=>({a,b,label,type,why,ai,bi,index}));
+const links=id=>edges.filter(e=>e.a===id||e.b===id);
+const other=(e,id)=>e.a===id?e.b:e.a;
+const recorded=e=>e.type==='Recorded';
+const filters={provider:'All providers',repo:'All repositories',branch:'All branches',day:'All dates',kind:'Event type'};
+for(const [key,name] of Object.entries(filters)){
+ const options=key==='kind'?Object.keys(labels):[...new Set(sessions.map(s=>s[key]))];
+ $(key).innerHTML=`<option value="">${name}</option>`+options.map(v=>`<option value="${v}">${key==='day'?v+' Dec 2026':key==='kind'?labels[v]:v}</option>`).join('');
+}
+$('q').value='DefaultAzureCredential';
+let state={id:'A1',idx:0,view:'timeline',pane:'main',edge:null,expanded:true,details:false};
+let compare=['A1','B2'],stack=[],timer;
+const narrow=()=>window.matchMedia('(max-width:980px)').matches;
+const term=()=>$('q').value.trim().toLowerCase();
+function matches(s){
+ if(Object.keys(filters).some(k=>k!=='kind'&&$(k).value&&String(s[k])!==$(k).value))return [];
+ return s.events.flatMap((e,i)=>(!$('kind').value||$('kind').value===e.kind)&&
+ (e.kind!=='summary'||!term())&&[e.text,e.note||'',labels[e.kind]].join(' ').toLowerCase().includes(term())?[i]:[]);
+}
+function highlight(text){
+ const q=term(),i=text.toLowerCase().indexOf(q);
+ return !q||i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+}
+const provider=s=>`<span class="provider ${s.provider.toLowerCase()}">${icon(s.provider.toLowerCase(),17)}${s.provider==='Claude'?'Claude Code':'Codex'}</span>`;
+const tag=(text,style='')=>`<span class="pill ${style}">${esc(text)}</span>`;
+const btn=(action,text,ico='',style='btn')=>`<button class="${style}" data-do="${action}">${ico?icon(ico):''}${text}</button>`;
+const ib=(action,title,ico)=>`<button class="icon" aria-label="${title}" title="${title}" data-do="${action}">${icon(ico)}</button>`;
+function notice(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,3200)}
+
+function searchHits(){
+ return sessions.map(s=>[s,matches(s)]).filter(x=>x[1].length).sort((a,b)=>b[0].day-a[0].day||b[1].length-a[1].length);
+}
+function results(){
+ const hits=searchHits();
+ const total=hits.reduce((n,x)=>n+x[1].length,0);
+ $('status').innerHTML=`${icon('database',14)} ${hits.length} of ${sessions.length} sessions · ${total} matching events`;
+ let date=0;
+ $('results').innerHTML=`<div class="listhead"><div class="sectionTitle"><h2>Sessions <span class="count">${hits.length}</span></h2>
+ ${btn('view:compare','Compare ('+compare.length+')','compare','link row')}</div>
+ <p class="muted">${total} matching events · Tick sessions to compare</p></div>`+
+ (hits.length?hits.map(([s,m])=>{
+ const heading=date!==s.day?`<div class="date cap">${s.day} December 2026</div>`:'';date=s.day;
+ return heading+`<div class="hit ${s.id===state.id?'current':''}"><button data-do="open:${s.id}:${m[0]}" aria-current="${s.id===state.id}">
+ <span class="row between">${provider(s)}<time>${s.start}</time></span>
+ <h3>${s.title}</h3><span class="snippet">${highlight(s.events[m[0]].text)}</span>
+ <span class="row branch">${icon('branch',14)}<code class="grow">${s.branch}</code>${tag(m.length+(m.length===1?' hit':' hits'),s.id===state.id?'teal':'')}</span></button>
+ <label class="check" title="Compare ${s.title}"><input type="checkbox" data-compare="${s.id}" aria-label="Compare ${s.title}" ${compare.includes(s.id)?'checked':''}></label></div>`;
+ }).join(''):`<div class="empty">${icon('search',28)}<h2>No matching evidence in indexed sources</h2><p>Try fewer filters or a shorter phrase. Only the eight synthetic sessions are searchable.</p>${btn('reset','Clear search and filters')}</div>`);
+ return hits;
+}
+function head(title,meta,buttons=''){
+ return `<div class="mainhead"><div class="row between wrap"><div class="row">${stack.length?ib('back','Back to previous view','back'):''}<h1>${title}</h1></div>
+ <div class="row">${buttons}</div></div><div class="row meta wrap">${meta}</div></div>`;
+}
+const outcome=e=>e.note&&e.kind==='result'?tag(e.note,e.note==='Error recorded'?'err':e.note==='Unknown outcome'?'amber':'teal'):'';
+function timeline(s){
+ const m=matches(s),pos=m.indexOf(state.idx);
+ return head(s.title,`${provider(s)}<span class="dot">·</span><span class="row">${icon('folder',15)}${s.repo}</span><span class="row">${icon('branch',14)}<code>${s.branch}</code></span><span>${s.day} Dec 2026</span>`,btn('copy','Copy ref','copy'))+
+ `<div class="row matchbar">${icon('timeline')}<b>Timeline</b> · ${s.events.length} events<span class="grow"></span>
+ ${m.length?`${pos>=0?'Match '+(pos+1)+' of '+m.length:m.length+' matches'} ${ib('prev','Previous match (K)','up')}${ib('next','Next match (J)','down')}`:'Outside current search · '+btn('reset','Clear filters','','link')}</div>
+ <div class="events">${s.events.map((e,i)=>{
+ const fail=e.note==='Error recorded',sel=state.idx===i,paired=e.kind==='call'&&s.events[i+1]?.kind==='result'?i+1:e.kind==='result'?i-1:null;
+ return `<article id="ev${i}" class="event ${e.kind} ${sel?'selected':''} ${fail?'failure':''}">
+ <time>${e.time}</time><div class="track"><span class="badge">${icon(fail?'error':e.kind,17)}</span></div>
+ <div class="bubble"><button data-do="event:${i}" aria-expanded="${sel&&state.details}" aria-label="Inspect ${labels[e.kind]} at ${e.time}">
+ <span class="row between wrap"><strong>${labels[e.kind]}${e.kind==='call'?' · '+highlight(e.text):''}</strong><span class="row">${outcome(e)}${e.note==='Claim'?tag('Assistant claim','amber'):''}${sel?tag('Selected','teal'):''}${icon(sel&&state.details?'up':'down',14)}</span></span></button>
+ <p>${e.kind==='call'?highlight(e.note):e.kind==='summary'?esc(e.text):highlight(e.text)}</p>
+ ${e.note==='Claim'?'<div class="footnote">Deployment unverified · No deployment evidence in this trace.</div>':''}
+ ${e.kind==='call'&&paired===null?tag('No paired result','amber'):''}
+ ${sel&&state.details?`<div class="detail"><div class="row between wrap"><code>${e.ref}</code>${btn('copy','Copy reference','copy','link row')}</div>
+ ${paired!==null?`<div class="row between wrap">Call ID · ${s.id}-tool-1 ${btn('jump:'+paired,'Go to '+(e.kind==='call'?'result':'call'),'right','link row')}</div>`:''}
+ ${e.kind==='result'?'Output omitted. A tool result alone cannot verify deployment.':''}</div>`:''}
+ </div></article>`;
+ }).join('')}</div>`;
+}
+function sidebar(s){
+ const ls=links(s.id),workers=ls.filter(recorded),related=ls.filter(e=>!recorded(e)),ev=s.events[state.idx];
+ return `<section><div class="sectionTitle"><h2 style="margin:0">Connections</h2>${btn('view:graph','Graph','graph','link row')}</div>
+ <div style="margin-top:15px">${workers.length?`<button class="row" data-do="expand" aria-expanded="${state.expanded}">${icon(state.expanded?'down':'right',15)}<strong>${workers.every(e=>e.label==='Worker'&&e.a===s.id)?'Workers':'Recorded links'}</strong>${tag(workers.length,'teal')}</button>
+ ${state.expanded?`<div class="tree">${workers.map(e=>{const t=get(other(e,s.id));return `<button data-do="open:${t.id}:${e.a===s.id?e.bi:e.ai}"><strong>${t.title}</strong><small>${e.a===s.id?e.label:e.label==='Fork'?'Fork origin':'Coordinator'} · ${t.start}</small></button>`}).join('')}</div>`:''}`:'<small>No recorded links for this session.</small>'}</div></section>
+ <section><div class="sectionTitle"><h2 style="margin:0">Related sessions</h2>${tag(related.length)}</div><p class="muted">Inferred from shared evidence</p>
+ ${related.map(e=>{const t=get(other(e,s.id));return `<button class="related" data-do="edge:${e.index}"><span class="row between">${provider(t)}<small>${t.day} Dec</small></span><strong>${t.title}</strong><span class="row between">${tag(e.label,e.type==='Ambiguous'?'amber':'purple')}${icon('right',14)}</span></button>`}).join('')||'<p class="muted">No matching evidence in indexed sources.</p>'}</section>
+ <section><h2>Event source</h2><dl><dt>Reference</dt><dd><code>${ev.ref}</code></dd><dt>Worktree</dt><dd><code>~/dev/${s.repo}/${s.branch.split('/').pop()}</code></dd><dt>Source</dt><dd><code>demo/${s.id}.jsonl</code></dd><dt>Position</dt><dd>Event ${state.idx+1} of ${s.events.length}</dd></dl>${btn('copy','Copy reference','copy','link row')}</section>`;
+}
+function graph(s){
+ const ls=links(s.id),selected=ls.find(e=>e.index===state.edge)||ls[0];
+ const locations=ls.map((e,i)=>{
+ const left=i%2===0,count=Math.ceil((ls.length-(left?0:1))/2),y=(Math.floor(i/2)+.5)*100/count;
+ return {e,x:left?15:85,y,t:get(other(e,s.id))};
+ });
+ const node=(t,x,y,root,chosen)=>`<button class="node ${root?'root':''} ${chosen?'chosen':''}" style="left:${x}%;top:${y}%" data-do="open:${t.id}:${root?state.idx:matches(t)[0]??0}">${provider(t)}<strong>${t.title}</strong><small>${t.day} Dec · ${t.start}</small></button>`;
+ return head('Session graph',`<span class="legend"></span> Recorded <span class="legend inferred"></span> Inferred or ambiguous · Select a link to inspect it`,btn('view:timeline','Timeline','timeline'))+
+ `<div class="graph"><div class="canvas"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${locations.map(({e,x,y})=>`<path d="M50 50 L${x} ${y}" fill="none" vector-effect="non-scaling-stroke" stroke="${recorded(e)?'#008374':'#8061ad'}" stroke-width="${selected===e?3:1.6}" stroke-dasharray="${recorded(e)?'none':'6 5'}"/>`).join('')}</svg>
+ ${node(s,50,50,true,false)}${locations.map(({e,x,y,t})=>node(t,x,y,false,selected===e)+`<button class="edge ${recorded(e)?'teal':'purple'}" style="left:${(x+50)/2}%;top:${(y+50)/2}%" aria-pressed="${e===selected}" aria-label="${e.type} ${e.label} · ${t.title}" data-do="inspect:${e.index}">${e.label}</button>`).join('')}</div></div>
+ <div class="panel"><div class="sectionTitle wrap"><h2>${selected.label} · ${get(other(selected,s.id)).title}</h2>${tag(selected.type,recorded(selected)?'teal':selected.type==='Ambiguous'?'amber':'purple')}</div><p>${selected.why}</p>
+ <div class="row wrap">${[selected.a,selected.b].map((id,i)=>btn('open:'+id+':'+(i?selected.bi:selected.ai),get(id).events[i?selected.bi:selected.ai].ref,'timeline')).join('')}
+ ${btn('pair:'+selected.index,'Compare pair','compare','btn primary')} ${btn('centre:'+other(selected,s.id),'Explore connections','graph')}</div></div>
+ <div class="panel"><h2>All connections · ${s.title}</h2>${ls.map(e=>`<div class="row wrap" style="margin-top:9px">${tag(e.type,recorded(e)?'teal':'purple')}${btn('inspect:'+e.index,e.label+' · '+get(other(e,s.id)).title,'right','link row')}</div>`).join('')}</div>`;
+}
+function comparison(){
+ const cols=compare.map(get);
+ const rows=[['Request','user'],['Tool call','call'],['Tool result','result'],['Assistant claim','claim']];
+ return head('Compare sessions','Choose two or three sessions. Select any evidence cell to open its timeline.',btn('choose','Choose sessions','compare'))+
+ (cols.length<2?`<div class="empty"><h2>Choose another session</h2><p>Use the checkboxes in Sessions to add a second or third investigation.</p>${btn('choose','Show sessions')}</div>`:
+ `<div class="gridwrap"><table aria-label="Evidence comparison"><thead><tr><th scope="col">Evidence</th>${cols.map(s=>`<th scope="col"><div class="sectionTitle">${provider(s)}${ib('remove:'+s.id,'Remove '+s.title,'x')}</div>${btn('open:'+s.id+':0',s.title,'','link')}<br><small>${s.day} Dec · ${s.start}</small></th>`).join('')}</tr></thead>
+ <tbody><tr><th scope="row">Checkout</th>${cols.map(s=>`<td>${s.repo}<br><code>${s.branch}</code></td>`).join('')}</tr>
+ ${rows.map(([title,k])=>`<tr><th scope="row">${title}</th>${cols.map(s=>{
+ const i=s.events.findIndex(e=>k==='claim'?e.note==='Claim':e.kind===k),e=s.events[i];
+ return `<td>${e?`<button data-do="open:${s.id}:${i}">${outcome(e)} ${highlight(e.text)}<span class="link">${e.ref} ↗</span></button>`:tag('No evidence','amber')}</td>`}).join('')}</tr>`).join('')}
+ <tr><th scope="row">Deployment</th>${cols.map(()=>'<td>'+tag('Unverified','amber')+'</td>').join('')}</tr></tbody></table>
+ <p class="muted" style="margin-top:14px">Showing the first event of each type. Shared or inherited text does not establish an independent attempt.</p></div>`);
+}
+
+function render(scroll=false){
+ const s=get(state.id),v=state.view;
+ $('tabs').innerHTML=['timeline','graph','compare'].map(name=>`<button data-do="view:${name}" aria-current="${v===name?'page':'false'}">${icon(name,18)}${name[0].toUpperCase()+name.slice(1)}${name==='compare'?`<span class="count">${compare.length}</span>`:''}</button>`).join('');
+ $('layout').className=v==='timeline'?'':'wide';
+ $('layout').dataset.pane=state.pane;
+ $('mobile').innerHTML=[['results','Sessions'],['main',v[0].toUpperCase()+v.slice(1)],...(v==='timeline'?[['side','Evidence']]:[])].map(([p,label])=>`<button class="btn" aria-pressed="${p===state.pane}" data-do="pane:${p}">${label}</button>`).join('');
+ const hits=results();
+ $('main').innerHTML=v==='timeline'?timeline(s):v==='graph'?graph(s):comparison();
+ $('side').innerHTML=v==='timeline'?sidebar(s):'';
+ for(const key of Object.keys(filters))$(key).classList.toggle('active',!!$(key).value);
+ if(scroll){
+  $('main').scrollTop=0;$('side').scrollTop=0;
+  if(v==='timeline'&&state.idx>1)$('ev'+state.idx)?.scrollIntoView({block:'center'});
+ }
+ return hits;
+}
+function save(){
+ stack.push({...state,scroll:$('main').scrollTop,left:$('results').scrollTop,right:$('side').scrollTop,
+ horizontal:$('main').querySelector('.gridwrap,.graph')?.scrollLeft||0,focus:document.activeElement?.dataset.do,chosen:[...compare]});
+}
+function back(){
+ if(!stack.length)return;
+ const prev=stack.pop();compare=prev.chosen;state={...prev};render();
+ const surface=$('main').querySelector('.gridwrap,.graph');if(surface)surface.scrollLeft=prev.horizontal;
+ $('main').scrollTop=prev.scroll;$('results').scrollTop=prev.left;$('side').scrollTop=prev.right;
+ if(prev.focus)[...document.querySelectorAll('[data-do="'+prev.focus+'"]')].find(el=>el.offsetWidth)?.focus({preventScroll:true});
+}
+function filtersChanged(){
+ const hits=searchHits();
+ if(hits.length&&state.view!=='compare'){
+  const [s,m]=hits[0];Object.assign(state,{id:s.id,idx:m[0],edge:null,details:false});
+ }
+ if(narrow())state.pane='results';
+ stack=[];render(true);$('results').scrollTop=0;
+}
+function step(n){
+ const m=matches(get(state.id));if(!m.length)return;
+ const from=m.indexOf(state.idx);
+ state.idx=m[from<0?(n<0?m.length-1:0):(from+n+m.length)%m.length];
+ state.details=false;state.pane='main';render(true);$('ev'+state.idx)?.querySelector('button').focus({preventScroll:true});
+}
+function invoke(action){
+ const [op,key,num]=action.split(':');
+ let scroll=false,focus=action;
+ switch(op){
+ case 'help':$('help').showModal();return;
+ case 'close':$('help').close();return;
+ case 'back':back();return;
+ case 'reset':$('q').value='';for(const k of Object.keys(filters))$(k).value='';filtersChanged();$('q').focus();return;
+ case 'copy':{
+  const ref=get(state.id).events[state.idx].ref;
+  if(!navigator.clipboard){notice('Reference · '+ref);return}
+  navigator.clipboard.writeText(ref).then(()=>notice('Copied '+ref),()=>notice('Reference · '+ref));return;
+ }
+ case 'pane':state.pane=key;scroll=key==='main'&&state.view==='timeline';break;
+ case 'choose':state.pane='results';render();$('results').querySelector('input')?.focus();return;
+ case 'view':
+  if(state.view!==key)save();
+  Object.assign(state,{view:key,pane:'main'});scroll=true;break;
+ case 'open':
+  save();Object.assign(state,{id:key,idx:+num,pane:'main',view:'timeline',edge:null,details:false});scroll=true;focus='event:'+num;break;
+ case 'event':
+  state.details=state.idx!==+key||!state.details;state.idx=+key;break;
+ case 'expand':state.expanded=!state.expanded;break;
+ case 'next':case 'prev':step(op==='next'?1:-1);document.querySelector('[data-do="'+op+'"]')?.focus({preventScroll:true});return;
+ case 'jump':
+  save();state.idx=+key;state.details=true;scroll=true;focus='event:'+key;break;
+ case 'edge':
+  save();state.view='graph';state.pane='main';state.edge=+key;focus='inspect:'+key;scroll=true;break;
+ case 'inspect':state.edge=+key;break;
+ case 'centre':
+  save();Object.assign(state,{id:key,idx:matches(get(key))[0]??0,edge:null,details:false});
+  focus='view:graph';scroll=true;break;
+ case 'pair':{
+  save();const e=edges[+key];compare=[e.a,e.b];state.view='compare';state.pane='main';scroll=true;focus='choose';break;
+ }
+ case 'remove':compare=compare.filter(id=>id!==key);focus='choose';break;
+ }
+ render(scroll);
+ if(op==='inspect')$('main').querySelector('.panel').scrollIntoView({block:'nearest'});
+ const target=[...document.querySelectorAll('[data-do="'+focus+'"]')].find(el=>el.offsetWidth);
+ target?.focus({preventScroll:true});
+ if(op==='open'||op==='jump'||op==='event')$('ev'+state.idx)?.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b)invoke(b.dataset.do)});
+document.addEventListener('change',e=>{
+ const id=e.target.dataset.compare;if(!id)return;
+ if(e.target.checked&&compare.length>=3){e.target.checked=false;notice('Compare up to three sessions. Untick one first.');return}
+ compare=e.target.checked?[...compare,id]:compare.filter(x=>x!==id);
+ render();document.querySelector('[data-compare="'+id+'"]')?.focus({preventScroll:true});
+});
+$('q').addEventListener('input',filtersChanged);
+for(const k of Object.keys(filters))$(k).addEventListener('change',filtersChanged);
+document.addEventListener('keydown',e=>{
+ if($('help').open)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();$('q').select();return}
+ if(e.altKey&&e.key==='ArrowLeft'&&stack.length){e.preventDefault();back();return}
+ if(e.target===$('q')&&e.key==='Enter'){$('results').querySelector('[data-do^="open:"]')?.click();return}
+ if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='?')invoke('help');
+ if(state.view==='timeline'&&['j','k'].includes(e.key.toLowerCase()))step(e.key.toLowerCase()==='j'?1:-1);
+});
+render();
+</script></body></html>

@@ -16,6 +16,9 @@ from vault_layout import load_engine_vault
 def execute(operation: str, args: dict, layout, db_path=None):
     if not isinstance(args, dict):
         raise ValueError('Arguments must be an object')
+    if operation.startswith('sample_'):
+        from sample_reviews import execute as samples
+        return samples(operation.removeprefix('sample_'), args, layout)
     if operation.startswith('analysis_'):
         import session_analysis
         action = operation.removeprefix('analysis_')

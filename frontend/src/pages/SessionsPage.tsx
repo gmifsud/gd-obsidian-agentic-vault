@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SessionSamples } from './SessionSamples';
 import { KnowledgeDraft } from './KnowledgeDraft';
 import { SessionAnalysis } from './SessionAnalysis';
 import { matchesSession, sessionRowKey } from '../../sessionFilters.js';
@@ -347,6 +349,23 @@ function SessionDetailView({ session, onClose }: { session: SessionSummary; onCl
 // ============================================
 
 export function SessionsPage() {
+  const [query] = useSearchParams();
+  const samples = query.get('view') === 'samples';
+  return <div className="h-[calc(100vh-7.5rem)] flex flex-col min-h-0 animate-fade-in">
+    <h1 className="text-3xl font-bold mb-3 flex items-center gap-2"><History className="w-8 h-8 text-cyan-400" />AI Session Explorer</h1>
+    <nav aria-label="Session Explorer" className="flex gap-5 border-b border-[var(--color-border)] mb-3 text-sm">
+      {[[false, 'Browse', '/sessions'], [true, 'Samples', '/sessions?view=samples']].map(([active, label, href]) =>
+        <Link key={String(label)} to={String(href)} aria-current={samples === active ? 'page' : undefined}
+          className={`py-2 ${samples === active ? 'border-b-2 border-cyan-400 text-cyan-300' : 'text-[var(--color-text-secondary)]'}`}>{String(label)}</Link>)}
+      {['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) &&
+        <a className="py-2 text-cyan-400" href="http://127.0.0.1:8731/" target="_blank" rel="noopener noreferrer"
+          title="Start python -m session_trace serve from session-trace first">Session Trace ↗</a>}
+    </nav>
+    {samples ? <SessionSamples /> : <SessionBrowser />}
+  </div>;
+}
+
+function SessionBrowser() {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -487,18 +506,7 @@ export function SessionsPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-7.5rem)] flex flex-col min-h-0 animate-fade-in">
-      {/* Header */}
-      <div className="mb-4">
-        <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-2 flex items-center gap-2">
-          <History className="w-8 h-8 text-cyan-400 animate-pulse-subtle" />
-          AI Session Explorer
-        </h1>
-        <p className="text-[var(--color-text-secondary)]">
-          Browse and search sessions from Claude, Codex, Cursor, Gemini, Kilo Code, and Obsidian Copilot
-        </p>
-      </div>
-
+    <div className="flex-1 flex flex-col min-h-0">
       {/* Provider Filter Bar */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <Filter className="w-4 h-4 text-[var(--color-text-muted)]" />

@@ -34,6 +34,7 @@ export default defineConfig(({mode}) => {
       port: devPort,
       fs: {
         allow: ['..'],
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/runtime-cache/**', '**/session-trace/.local/**'],
       },
       proxy: {
         [ANALYSIS_PATH]: {

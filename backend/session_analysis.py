@@ -71,6 +71,10 @@ def claude_evidence(layout, native_id, source_key):
 def codex_evidence(layout, native_id, source_key):
     root = default_provider_paths(layout.root)['codex']
     transcript = find_codex_replay_source(root, native_id, source_key, MAX_SOURCE_BYTES)
+    return codex_transcript_evidence(transcript, native_id)
+
+
+def codex_transcript_evidence(transcript, native_id):
     record = transcript.record
     if (not record.source_revision or record.size_bytes > MAX_SOURCE_BYTES
             or 'Source changed during read' in record.diagnostics):

@@ -1,0 +1,9 @@
+{"type":"session_meta","payload":{"id":"cx-demo","cwd":"C:\\demo\\platform","git":{"branch":"main"}}}
+{"timestamp":"2026-01-01T10:00:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Investigate DefaultAzureCredential in src/auth.py --verbose"}]}}
+{"timestamp":"2026-01-01T10:00:00Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"I will check the test suite."}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"shell","call_id":"test-call","arguments":"{\"command\":\"HIDDEN_ARGUMENT\"}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"test-call","output":"HIDDEN_OUTPUT"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"I fixed it. token=FAKE_SECRET_123"}]}}
+{"type":"compacted","payload":{"message":"SummaryOnly DefaultAzureCredential"}}
+{"type":"response_item","payload":{"type":"reasoning","text":"HIDDEN_REASONING"}}
+{"type":"future_record","payload":{"text":"HIDDEN_UNKNOWN"}}
