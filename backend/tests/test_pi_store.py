@@ -46,3 +46,11 @@ def test_filename_identity():
     from pathlib import Path
     assert pi_store.filename_id(Path('2026-01-01T12-00-00-000Z_01a2-uuid.jsonl')) == '01a2-uuid'
     assert pi_store.filename_id(Path('plain.jsonl')) == 'plain'
+
+
+def test_usage_is_summed_over_assistant_messages_and_unknown_when_absent():
+    session = parse(fx.EXCHANGE)
+    assert (session.tokens_input, session.tokens_output, session.tokens_cache_read, session.tokens_cache_write) == (110, 22, 300, 5)
+    assert session.cost_usd == 0.0135 and session.model_providers == ('anthropic', 'openai')
+    bare = parse([fx.message('assistant', [{'type': 'text', 'text': 'No usage recorded'}])])
+    assert (bare.tokens_input, bare.cost_usd, bare.model_providers) == (None, None, ())

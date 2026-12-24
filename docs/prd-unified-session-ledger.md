@@ -2,10 +2,10 @@
 title: Unified session ledger
 type: prd
 date: 2026-12-24
-status: slices-1-to-3-complete
+status: slices-1-to-4-implemented
 execution_approved: true
 approved_date: 2026-12-24
-approved_scope: slices 1 to 3
+approved_scope: slices 1 to 4
 baseline: b6185b935c2578d037432ce8fc39b6faa4df5150
 tags: [vaum, sessions, usage, opentelemetry]
 ---
@@ -113,10 +113,23 @@ Investigated on 2026-12-24. No code was written.
 - **Finding.** Amp does not leave sessions in the Claude Code or Codex stores. Its runner file names five threads in four working directories. None of those directories has a Claude Code project folder. Two have one Codex rollout each, and every Codex originator on this machine is `Codex Desktop`, `zed` or `wu`. Claude Code launch values are `claude-desktop`, `sdk-ts`, `cli` and `sdk-cli`.
 - **Consequence.** Amp threads live on Amp's servers. From disk the Vault can know only a thread ID and its working directory. No origin marker exists, so Amp sessions stay outside the catalogue unless Amp offers an export.
 
+## Slice 4 result
+
+Implemented on branch `feat/session-usage-fields` on 2026-12-24.
+
+- **Record.** `SessionRecord` carries `model_provider`, `cost_usd` and four token counts. A value of `None` means the harness store did not record it.
+- **Sources.** opencode and Pi are catalogue providers. opencode totals are the running totals opencode stores per session. Pi totals are summed over assistant messages. Both list every model provider that served the session. Each record key equals the Sessions page identity.
+- **Notes.** A catalogue note in `35_Sessions/` records the fields in frontmatter and shows them in the body. Unknown usage is `null` in frontmatter and "unknown" in the body. A refresh adds the fields to an existing note and keeps the authored text.
+- **Other harnesses.** Claude Code, Codex, Cursor, Gemini, Kilo and Copilot notes report usage as unknown. Reading tokens from those stores is not part of this slice.
+- **Read-only run against the live stores.** 336 records, all matching the Sessions page. opencode records 64.98 USD for seven sessions served directly by Anthropic and 34.36 USD for 106 served by the Kilo gateway. The figures are opencode's own estimates over all stored history. They are not Anthropic's billed amounts.
+- **Empty sessions.** Gregory decided on 2026-12-24 that a session with no conversation gets no note. The catalogue counts such sessions as `empty_count`.
+- **Not run.** The catalogue has not been run against the pilot Vault.
+- **Tests.** Eight new backend tests pass. The baseline failures are unchanged.
+
 ## References and approval
 
 - Sampling and evidence conventions are in the [automated session discovery PRD](prd-automated-session-discovery.md) and the [Cursor adapter design](design-cursor-session-adapter-2026-12-10.md).
 - Claude Platform telemetry: [overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry), [API setup](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api) and [span reference](https://platform.claude.com/docs/en/api/opentelemetry/spans).
 - Claude Code telemetry: [monitoring usage](https://code.claude.com/docs/en/monitoring-usage). It is not required by any slice here.
 
-Gregory signed off slice 1 and then slices 2 and 3 on 2026-12-24. Slices 4 and 5 each need their own sign-off.
+Gregory signed off slices 1 to 4 on 2026-12-24. Slice 5 needs its own sign-off and the decisions above.

@@ -1,4 +1,4 @@
-"""Six harness catalogues; native Codex evidence qualified, other readers browsing-only."""
+"""Harness catalogues; native Codex evidence qualified, other readers browsing-only."""
 
 from __future__ import annotations
 
@@ -14,7 +14,12 @@ from urllib.parse import unquote
 
 import yaml
 
-PROVIDER_NAMES = ("claude", "codex", "cursor", "gemini", "kilocode", "copilot")
+PROVIDER_NAMES = ("claude", "codex", "cursor", "gemini", "kilocode", "copilot", "opencode", "pi")
+# Providers whose store is one database file; every other provider is a directory.
+FILE_STORES = frozenset({"opencode"})
+# A listed session whose store holds no conversation records; the catalogue writes no note for it.
+METADATA_ONLY = "metadata-only"
+USAGE_FIELDS = ("cost_usd", "tokens_input", "tokens_output", "tokens_cache_read", "tokens_cache_write")
 
 _CODEX_ROLLOUT_RE = re.compile(
     r"^rollout-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(.+)\.jsonl$"
@@ -43,6 +48,13 @@ class SessionRecord:
     diagnostics: tuple[str, ...] = ()
     ignored_events: int = 0
     repository: str = ""
+    # Who served the model, and usage as the harness store recorded it. ``None`` means not recorded.
+    model_provider: str = ""
+    cost_usd: float | None = None
+    tokens_input: int | None = None
+    tokens_output: int | None = None
+    tokens_cache_read: int | None = None
+    tokens_cache_write: int | None = None
 
     @property
     def source_key(self) -> str:
@@ -89,7 +101,9 @@ def _human_readable_claude_project(encoded_name: str) -> str:
 
 
 def default_provider_paths(vault_root: Path | None = None) -> dict[str, Path]:
-    """Return the configured or default session root directories for all 6 harnesses."""
+    """Return the configured or default session store for every harness."""
+    from session_browsing import stores
+    native = {kind: path for _, _, kind, path in stores()}
     home = Path.home()
     appdata = Path(os.environ.get("APPDATA") or (home / "AppData" / "Roaming"))
 
@@ -116,6 +130,8 @@ def default_provider_paths(vault_root: Path | None = None) -> dict[str, Path]:
             appdata / "Code" / "User" / "globalStorage" / "kilocode.kilo-code" / "tasks",
         ),
         "copilot": _resolve("COPILOT_SESSIONS_PATH", copilot_default),
+        "opencode": native["opencode"],
+        "pi": native["pi"],
     }
 
 
@@ -753,6 +769,44 @@ def discover_copilot_sessions(base_path: Path | str) -> list[SessionRecord]:
     return records
 
 
+def _native_record(provider: str, store: Path, source, **fields) -> SessionRecord:
+    """Build a record whose key equals the Sessions page identity for the same store and session."""
+    usage = {name: getattr(source, name) for name in USAGE_FIELDS}
+    return SessionRecord(provider=provider, session_id=source.session_id, source_path=store.as_posix(),
+                         source_scope=os.path.normcase(str(store.resolve())), model=source.model_id or "",
+                         model_provider=", ".join(source.model_providers) or source.model_provider or "",
+                         **usage, **fields)
+
+
+def discover_opencode_sessions(base_path: Path | str) -> list[SessionRecord]:
+    """List every session in an opencode database with the usage totals opencode recorded."""
+    import opencode_store
+    from contextlib import closing
+    from session_browsing import connect, stamp
+    store = Path(base_path)
+    with closing(connect(store)) as db:
+        headers = opencode_store.list_sessions(db)
+    return [_native_record("opencode", store, header, project=header.directory, topic=header.title or header.session_id,
+                           started_at=stamp(header.created_at), last_modified=stamp(header.updated_at),
+                           message_count=header.record_count, size_bytes=0,
+                           parse_status="unqualified" if header.record_count else METADATA_ONLY)
+            for header in headers]
+
+
+def discover_pi_sessions(base_path: Path | str) -> list[SessionRecord]:
+    """List every Pi session file with usage summed over its assistant messages."""
+    import pi_store
+    from session_replay import read_source
+    records = []
+    for path in sorted(Path(base_path).rglob("*.jsonl")):
+        session = pi_store.parse(read_source(path), pi_store.filename_id(path))
+        records.append(_native_record("pi", path, session, project=session.cwd, topic=session.title or session.session_id,
+                                      started_at=session.started_at, last_modified=session.updated_at,
+                                      message_count=session.message_count, size_bytes=path.stat().st_size,
+                                      parse_status="unqualified" if session.events else METADATA_ONLY))
+    return records
+
+
 def read_session_transcript(record: SessionRecord) -> SessionTranscript:
     """Read the full untruncated message transcript for ``record``."""
     source = Path(record.source_path)
@@ -778,7 +832,7 @@ def discover_all_sessions(
     provider_paths: dict[str, Path] | None = None,
     vault_root: Path | None = None,
 ) -> list[SessionRecord]:
-    """Discover sessions across the requested providers (defaults to all 6)."""
+    """Discover sessions across the requested providers (defaults to all)."""
     paths = provider_paths or default_provider_paths(vault_root=vault_root)
     wanted = [p.lower().strip() for p in (providers or PROVIDER_NAMES)]
     if "all" in wanted:
@@ -791,6 +845,8 @@ def discover_all_sessions(
         "gemini": discover_gemini_sessions,
         "kilocode": discover_kilocode_sessions,
         "copilot": discover_copilot_sessions,
+        "opencode": discover_opencode_sessions,
+        "pi": discover_pi_sessions,
     }
     records: list[SessionRecord] = []
     for name in wanted:
@@ -813,7 +869,7 @@ def scan_sessions(providers=None, provider_paths=None, vault_root=None) -> tuple
         try:
             if provider not in PROVIDER_NAMES:
                 raise ValueError(f'Unknown provider: {provider}')
-            if provider not in paths or not paths[provider].is_dir():
+            if provider not in paths or not (paths[provider].is_file() if provider in FILE_STORES else paths[provider].is_dir()):
                 raise OSError('Source directory unavailable')
             found = discover_all_sessions([provider], paths, vault_root)
             records.extend(found)

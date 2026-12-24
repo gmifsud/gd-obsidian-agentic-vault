@@ -142,3 +142,56 @@ def test_catalogue_records_writes_multi_provider_notes_and_deduplicates_by_sessi
     second = catalogue_records(layout, records)
     assert second.written == []
     assert len(second.skipped) == 1
+
+
+def _record(**fields):
+    base = dict(provider="opencode", session_id="ses-1", project="D:/synthetic", topic="Ledger check", model="synthetic-model",
+                started_at="2026-12-01T10:00:00Z", last_modified="2026-12-01T10:30:00Z", message_count=5, size_bytes=0,
+                source_path="C:/stores/opencode.db", source_scope="c:\\stores\\opencode.db")
+    return SessionRecord(**{**base, **fields})
+
+
+def test_note_records_model_provider_tokens_and_cost(tmp_path):
+    layout = _vault(tmp_path)
+    record = _record(model_provider="anthropic, kilo", tokens_input=100, tokens_output=20, tokens_cache_read=300,
+                     tokens_cache_write=0, cost_usd=1.25)
+    note, = catalogue_records(layout, [record]).written
+    text = note.read_text(encoding="utf-8")
+    front = yaml.safe_load(text.split("---\n", 2)[1])
+    assert note.name == "opencode - Ledger check.md"
+    assert (front["model_provider"], front["tokens_input"], front["tokens_output"], front["tokens_cache_read"],
+            front["tokens_cache_write"], front["cost_usd"]) == ("anthropic, kilo", 100, 20, 300, 0, 1.25)
+    assert "- **Model provider:** anthropic, kilo" in text and "- **Cost (USD):** 1.25" in text
+    assert "- **Tokens:** input 100, output 20, cache read 300, cache write 0" in text
+    assert catalogue_records(layout, [record]).skipped == [record.source_path]
+
+
+def test_a_store_without_usage_reports_it_as_unknown_and_a_refresh_adds_the_fields(tmp_path):
+    layout = _vault(tmp_path)
+    note, = catalogue_records(layout, [_record()]).written
+    text = note.read_text(encoding="utf-8")
+    front = yaml.safe_load(text.split("---\n", 2)[1])
+    assert front["cost_usd"] is None and front["tokens_input"] is None and front["model_provider"] == ""
+    assert "- **Cost (USD):** unknown" in text and "- **Tokens:** unknown" in text
+    note.write_text(text + "\nHuman remark\n", encoding="utf-8")
+    updated, = catalogue_records(layout, [_record(tokens_input=7, tokens_output=3, cost_usd=0.5)]).updated
+    refreshed = updated.read_text(encoding="utf-8")
+    front = yaml.safe_load(refreshed.split("---\n", 2)[1])
+    assert (front["tokens_input"], front["cost_usd"], front["tokens_cache_read"]) == (7, 0.5, None)
+    assert refreshed.endswith("\nHuman remark\n") and "- **Cost (USD):** unknown" in refreshed
+
+
+def test_a_session_with_no_conversation_gets_no_note_and_is_counted(tmp_path):
+    layout = _vault(tmp_path)
+    empty = _record(session_id="ses-empty", parse_status="metadata-only")
+    result = catalogue_records(layout, [empty, _record()])
+    assert [note.name for note in result.written] == ["opencode - Ledger check.md"]
+    assert result.empty == [empty.source_key] and not result.problems
+    assert len(list((layout.root / "35_Sessions").glob("*.md"))) == 1
+
+
+def test_a_backtick_in_the_topic_stays_out_of_the_note_name_and_index_link(tmp_path):
+    layout = _vault(tmp_path)
+    note, = catalogue_records(layout, [_record(topic="Allow `chore: update` as input")]).written
+    assert note.name == "opencode - Allow chore update as input.md"
+    assert "[[opencode - Allow chore update as input]]" in (layout.root / "00_MOCs" / "Sessions_MOC.md").read_text(encoding="utf-8")

@@ -17,13 +17,14 @@ from pathlib import Path
 
 import yaml
 
-from session_providers import SessionRecord
+from session_providers import METADATA_ONLY, USAGE_FIELDS, SessionRecord
 from vault_layout import VaultLayout
 from vault_io import atomic_write, digest, fingerprint, moc_text, preflight, vault_lock
 
 CATALOGUE_DIRECTORY = "35_Sessions"
 CONVERSATIONS_RELATIVE = Path("copilot") / "copilot-conversations"
-_INVALID_FILENAME = re.compile(r'[\\/:*?"<>|]')
+# Characters Windows forbids in a filename, plus the backtick: validate reads it as a code span inside a wikilink.
+_INVALID_FILENAME = re.compile(r'[\\/:*?"<>|`]')
 
 _PROVIDER_LABELS = {
     "claude": "Claude",
@@ -32,7 +33,10 @@ _PROVIDER_LABELS = {
     "gemini": "Gemini",
     "kilocode": "KiloCode",
     "copilot": "Copilot",
+    "opencode": "opencode",
+    "pi": "Pi",
 }
+UNKNOWN_USAGE = "unknown (not recorded by the harness store)"
 
 
 @dataclass
@@ -41,6 +45,8 @@ class CatalogueResult:
     skipped: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     updated: list[Path] = field(default_factory=list)
+    # Source keys of sessions that hold no conversation; they are counted and get no note.
+    empty: list[str] = field(default_factory=list)
 
 
 def catalogue_records(layout: VaultLayout, records: Iterable[SessionRecord], limit: int | None = None) -> CatalogueResult:
@@ -50,6 +56,9 @@ def catalogue_records(layout: VaultLayout, records: Iterable[SessionRecord], lim
         for rec in records:
             if limit is not None and len(result.written) >= limit:
                 break
+            if rec.parse_status == METADATA_ONLY:
+                result.empty.append(rec.source_key)
+                continue
             persisted = []
             try:
                 path, content, revision = plan_catalogue(layout, rec)
@@ -168,7 +177,8 @@ def _source_fields(rec: SessionRecord) -> dict:
             'source_revision': rec.source_revision, 'parse_status': rec.parse_status,
             'source': rec.source_path, 'project': rec.project, 'repo': rec.repository,
             'model': rec.model, 'started_at': rec.started_at, 'last_modified': rec.last_modified,
-            'message_count': rec.message_count, 'size_bytes': rec.size_bytes}
+            'message_count': rec.message_count, 'size_bytes': rec.size_bytes,
+            'model_provider': rec.model_provider, **{name: getattr(rec, name) for name in USAGE_FIELDS}}
 
 
 def _frontmatter(path: Path) -> dict:
@@ -215,6 +225,13 @@ def _record_note_text(rec: SessionRecord) -> str:
     }
     front = yaml.safe_dump(recorded, sort_keys=False, allow_unicode=True).strip()
     model_line = f"\n- **Model:** {rec.model}" if rec.model else ""
+    if rec.model_provider:
+        model_line += f"\n- **Model provider:** {rec.model_provider}"
+    tokens = [(label, getattr(rec, name)) for label, name in (
+        ("input", "tokens_input"), ("output", "tokens_output"),
+        ("cache read", "tokens_cache_read"), ("cache write", "tokens_cache_write")) if getattr(rec, name) is not None]
+    token_text = ", ".join(f"{label} {count}" for label, count in tokens) or UNKNOWN_USAGE
+    cost_text = UNKNOWN_USAGE if rec.cost_usd is None else rec.cost_usd
     return (
         f"---\n{front}\n---\n\n"
         f"# {rec.topic}\n\n"
@@ -225,6 +242,8 @@ def _record_note_text(rec: SessionRecord) -> str:
         f"- **Started:** {rec.started_at}\n"
         f"- **Messages:** {rec.message_count}\n"
         f"- **Source:** `{rec.source_path}`{model_line}\n"
+        f"- **Tokens:** {token_text}\n"
+        f"- **Cost (USD):** {cost_text}\n"
     )
 
 

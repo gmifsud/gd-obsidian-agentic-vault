@@ -18,6 +18,9 @@ TITLE_CHARS = 80
 RESULT_KINDS = frozenset({'tool_result', 'tool_error'})
 UNPAIRED_CALL_ID = 'tool events without a call ID'
 UNMATCHED_TOOL = 'unmatched tool events'
+COST_DECIMALS = 6
+USAGE_FIELDS = (('tokens_input', 'input'), ('tokens_output', 'output'),
+                ('tokens_cache_read', 'cacheRead'), ('tokens_cache_write', 'cacheWrite'))
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,14 @@ class PiSession:
     events: tuple[Event, ...]
     diagnostics: tuple[str, ...]
     record_extent: int
+    # Every provider that served an assistant message, and usage summed over those messages.
+    # A total is ``None`` when no message recorded it.
+    model_providers: tuple[str, ...] = ()
+    cost_usd: float | None = None
+    tokens_input: int | None = None
+    tokens_output: int | None = None
+    tokens_cache_read: int | None = None
+    tokens_cache_write: int | None = None
 
 
 def filename_id(path: Path) -> str:
@@ -102,12 +113,25 @@ def _link_tool_calls(events: list[Event], counts: Counter) -> list[Event]:
     return linked
 
 
+def _add_usage(totals: dict, message: dict) -> None:
+    usage = message.get('usage')
+    if not isinstance(usage, dict):
+        return
+    for name, key in USAGE_FIELDS:
+        if isinstance(usage.get(key), (int, float)):
+            totals[name] = totals.get(name, 0) + usage[key]
+    cost = usage['cost'].get('total') if isinstance(usage.get('cost'), dict) else None
+    if isinstance(cost, (int, float)):
+        totals['cost_usd'] = totals.get('cost_usd', 0) + cost
+
+
 def parse(raw: bytes, fallback_id: str) -> PiSession:
     """Parse one session file. Unreadable lines keep their position and are reported."""
     lines = raw.decode('utf-8-sig').splitlines()
     header, model = {}, (None, None)
     events, diagnostics, counts = [], [], Counter()
     messages, last_time = 0, ''
+    totals, providers = {}, set()
     for position, line in enumerate(lines, 1):
         try:
             row = json.loads(line)
@@ -125,6 +149,11 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
             model = (row.get('provider') or None, row.get('modelId') or None)
         elif kind == 'message' and isinstance(row.get('message'), dict):
             messages += 1
+            if row['message'].get('role') == 'assistant':
+                _add_usage(totals, row['message'])
+                if isinstance(row['message'].get('provider'), str) and row['message']['provider']:
+                    providers.add(row['message']['provider'])
+                    model = (model[0] or row['message']['provider'], model[1] or row['message'].get('model') or None)
             found = _message_events(position, row['message'], time, counts)
             if found is None:
                 diagnostics.append(f'L{position}: unsupported message content')
@@ -142,4 +171,5 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     title = next((event.text for event in events if event.role == 'user' and event.kind == 'text'), '')
     return PiSession(str(header.get('id') or fallback_id), str(header.get('cwd') or ''),
                      ' '.join(title.split())[:TITLE_CHARS], str(header.get('timestamp') or ''), last_time,
-                     *model, messages, tuple(events), tuple(diagnostics), len(lines))
+                     *model, messages, tuple(events), tuple(diagnostics), len(lines), tuple(sorted(providers)),
+                     **{name: round(value, COST_DECIMALS) if name == 'cost_usd' else value for name, value in totals.items()})

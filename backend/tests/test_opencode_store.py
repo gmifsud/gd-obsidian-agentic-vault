@@ -89,3 +89,17 @@ def test_empty_missing_and_oversized_sessions(tmp_path):
         read(path, 's1', max_bytes=50)
     with closing(connect(path)) as db, pytest.raises(sqlite3.OperationalError):
         db.execute('DELETE FROM session_message')
+
+
+def test_usage_totals_come_from_the_store_and_list_every_model_provider(tmp_path):
+    path = fx.create(tmp_path / 'opencode.db')
+    other = {'providerID': 'kilo', 'id': 'gateway-model'}
+    fx.session(path, 's1', fx.EXCHANGE + [('assistant', {'model': other, 'content': []}), ('assistant', '{not json')],
+               usage=(1.25, 100, 20, 300, 0))
+    fx.session(path, 's0')
+    with closing(connect(path)) as db:
+        unknown, known = opencode_store.list_sessions(db)
+    assert (known.cost_usd, known.tokens_input, known.tokens_output, known.tokens_cache_read, known.tokens_cache_write) == (
+        1.25, 100, 20, 300, 0)
+    assert known.model_providers == ('anthropic', 'kilo')
+    assert (unknown.cost_usd, unknown.tokens_input, unknown.model_providers) == (None, None, ())

@@ -61,7 +61,8 @@ def execute(operation: str, args: dict, layout, db_path=None):
             return {'status': 'complete' if complete else 'partial',
                     'written': [p.relative_to(layout.root).as_posix() for p in result.written],
                     'updated': [p.relative_to(layout.root).as_posix() for p in result.updated],
-                    'skipped_count': len(result.skipped), 'problems': result.problems, 'outcomes': outcomes}
+                    'skipped_count': len(result.skipped), 'empty_count': len(result.empty),
+                    'problems': result.problems, 'outcomes': outcomes}
         if any(p != 'codex' for p in providers):
             raise ValueError('Full evidence export is qualified only for Codex; other providers are browsing-only')
         results = []

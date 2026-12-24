@@ -13,19 +13,20 @@ def create(path, wal: bool = False):
             db.execute('PRAGMA journal_mode=WAL')
         db.executescript('''
             CREATE TABLE session_v2(id TEXT PRIMARY KEY, slug TEXT, directory TEXT, title TEXT, model TEXT,
-                                    time_created INTEGER, time_updated INTEGER);
+                                    time_created INTEGER, time_updated INTEGER, cost REAL, tokens_input INTEGER,
+                                    tokens_output INTEGER, tokens_cache_read INTEGER, tokens_cache_write INTEGER);
             CREATE TABLE session_message(id TEXT PRIMARY KEY, session_id TEXT, type TEXT, seq INTEGER,
                                          time_created INTEGER, time_updated INTEGER, data TEXT);
             CREATE UNIQUE INDEX session_message_session_seq_idx ON session_message(session_id, seq);''')
     return path
 
 
-def session(path, session_id, rows=(), model=MODEL, title='Synthetic session', **fields):
-    """Insert one session. ``rows`` are ``(type, data)`` pairs; ``data`` may be a raw string."""
+def session(path, session_id, rows=(), model=MODEL, title='Synthetic session', usage=(None,) * 5, **fields):
+    """Insert one session. ``rows`` are ``(type, data)`` pairs; ``usage`` is cost then four token counts."""
     with sqlite3.connect(path) as db:
-        db.execute('INSERT INTO session_v2 VALUES(?,?,?,?,?,?,?)',
+        db.execute('INSERT INTO session_v2 VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
                    (session_id, fields.get('slug', 'synthetic-slug'), fields.get('directory', 'D:/synthetic'), title,
-                    json.dumps(model) if isinstance(model, dict) else model, 1000, 9000))
+                    json.dumps(model) if isinstance(model, dict) else model, 1000, 9000, *usage))
     append(path, session_id, rows)
 
 

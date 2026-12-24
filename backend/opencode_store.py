@@ -9,7 +9,7 @@ from the same record and are paired by construction.
 Callers supply an open connection so they control the read transaction (snapshot) boundary.
 """
 
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 import json
 
@@ -20,6 +20,7 @@ from vault_io import digest
 FORMAT = 'opencode-v2'
 STATE_MARKERS = ('model-switched', 'agent-switched')
 EXCLUDED_EMPTY = 'empty'
+COST_DECIMALS = 6
 
 BYTE_LIMIT_REASON = 'Source exceeds the replay byte limit'
 MISSING_SESSION = 'Session not found in the opencode store'
@@ -45,6 +46,14 @@ class OpencodeHeader:
     record_count: int
     model_provider: str | None
     model_id: str | None
+    # Every provider that served an assistant record; a session can switch between several.
+    model_providers: tuple[str, ...] = ()
+    # opencode's own running totals for the session; ``None`` when the store holds no value.
+    cost_usd: float | None = None
+    tokens_input: int | None = None
+    tokens_output: int | None = None
+    tokens_cache_read: int | None = None
+    tokens_cache_write: int | None = None
 
 
 @dataclass(frozen=True)
@@ -74,13 +83,21 @@ def _model(raw) -> tuple[str | None, str | None]:
 
 def list_sessions(db) -> list[OpencodeHeader]:
     """Metadata-only listing of every ``session_v2`` row; record bodies are not read."""
+    providers = defaultdict(set)
+    for session_id, provider in db.execute(
+            "SELECT DISTINCT session_id, json_extract(data, '$.model.providerID') FROM session_message "
+            "WHERE type='assistant' AND json_valid(data)"):
+        if isinstance(provider, str) and provider:
+            providers[session_id].add(provider)
     rows = db.execute(
         'SELECT s.id, s.title, s.slug, s.directory, s.time_created, s.time_updated, s.model, '
-        f'(SELECT count(*) FROM session_message m WHERE m.session_id=s.id AND m.{NOT_STATE_MARKER}) '
+        f'(SELECT count(*) FROM session_message m WHERE m.session_id=s.id AND m.{NOT_STATE_MARKER}), '
+        's.cost, s.tokens_input, s.tokens_output, s.tokens_cache_read, s.tokens_cache_write '
         'FROM session_v2 s ORDER BY s.id', STATE_MARKERS)
     return [OpencodeHeader(str(session_id), str(title or slug or ''), str(directory or ''), created, updated,
-                           count, *_model(model))
-            for session_id, title, slug, directory, created, updated, model, count in rows]
+                           count, *_model(model), tuple(sorted(providers[session_id])),
+                           None if cost is None else round(cost, COST_DECIMALS), *tokens)
+            for session_id, title, slug, directory, created, updated, model, count, cost, *tokens in rows]
 
 
 def _tool_result(state: dict) -> tuple[str, str]:
