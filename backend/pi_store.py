@@ -36,9 +36,10 @@ class PiSession:
     events: tuple[Event, ...]
     diagnostics: tuple[str, ...]
     record_extent: int
-    # Every provider that served an assistant message, and usage summed over those messages.
+    # Every provider and model that served an assistant message, and usage summed over those messages.
     # A total is ``None`` when no message recorded it.
     model_providers: tuple[str, ...] = ()
+    model_ids: tuple[str, ...] = ()
     cost_usd: float | None = None
     tokens_input: int | None = None
     tokens_output: int | None = None
@@ -131,7 +132,7 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     header, model = {}, (None, None)
     events, diagnostics, counts = [], [], Counter()
     messages, last_time = 0, ''
-    totals, providers = {}, set()
+    totals, providers, model_ids = {}, set(), set()
     for position, line in enumerate(lines, 1):
         try:
             row = json.loads(line)
@@ -154,6 +155,8 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
                 if isinstance(row['message'].get('provider'), str) and row['message']['provider']:
                     providers.add(row['message']['provider'])
                     model = (model[0] or row['message']['provider'], model[1] or row['message'].get('model') or None)
+                if isinstance(row['message'].get('model'), str) and row['message']['model']:
+                    model_ids.add(row['message']['model'])
             found = _message_events(position, row['message'], time, counts)
             if found is None:
                 diagnostics.append(f'L{position}: unsupported message content')
@@ -171,5 +174,5 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     title = next((event.text for event in events if event.role == 'user' and event.kind == 'text'), '')
     return PiSession(str(header.get('id') or fallback_id), str(header.get('cwd') or ''),
                      ' '.join(title.split())[:TITLE_CHARS], str(header.get('timestamp') or ''), last_time,
-                     *model, messages, tuple(events), tuple(diagnostics), len(lines), tuple(sorted(providers)),
+                     *model, messages, tuple(events), tuple(diagnostics), len(lines), tuple(sorted(providers)), tuple(sorted(model_ids)),
                      **{name: round(value, COST_DECIMALS) if name == 'cost_usd' else value for name, value in totals.items()})

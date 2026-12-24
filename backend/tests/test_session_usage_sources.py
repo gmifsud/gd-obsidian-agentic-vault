@@ -21,8 +21,20 @@ def test_scan_reports_usage_and_links_to_the_sessions_page(tmp_path):
     assert full.started_at.startswith('1970-01-01T00:00:01') and full.project == 'D:/synthetic'
     assert full.source_key == source_key('opencode', db, 's1')
     assert (empty.cost_usd, empty.model_provider, empty.parse_status) == (None, '', 'metadata-only')
-    assert (pi.model_provider, pi.model, pi.cost_usd, pi.tokens_output) == ('anthropic, openai', 'synthetic-model', 0.0135, 22)
+    assert (pi.model_provider, pi.model, pi.cost_usd, pi.tokens_output) == ('anthropic, openai', 'other-model, synthetic-model', 0.0135, 22)
     assert pi.source_key == source_key('pi', file, 'pi-session-1') and pi.size_bytes == file.stat().st_size
+
+
+def test_model_comes_from_the_assistant_records_that_name_the_provider(tmp_path):
+    # The session's last selection (openai) served nothing; every assistant record is anthropic.
+    db = ofx.create(tmp_path / 'opencode.db')
+    ofx.session(db, 's1', ofx.EXCHANGE, model={'providerID': 'openai', 'id': 'selected-only', 'variant': 'high'})
+    root = tmp_path / 'pi'
+    pfx.write(root, [*pfx.EXCHANGE, {'type': 'model_change', 'provider': 'openai', 'modelId': 'selected-only'}])
+    records, _ = scan_sessions(['opencode', 'pi'], {'opencode': db, 'pi': root})
+    opencode, pi = sorted(records, key=lambda r: r.provider)
+    assert (opencode.model_provider, opencode.model) == ('anthropic', 'synthetic-model')
+    assert (pi.model_provider, pi.model) == ('anthropic, openai', 'other-model, synthetic-model')
 
 
 def test_missing_native_stores_are_reported(tmp_path):

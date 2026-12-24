@@ -46,8 +46,10 @@ class OpencodeHeader:
     record_count: int
     model_provider: str | None
     model_id: str | None
-    # Every provider that served an assistant record; a session can switch between several.
+    # Every provider and model that served an assistant record; a session can switch between several.
+    # ``model_provider``/``model_id`` are the last selection, which may never have served a record.
     model_providers: tuple[str, ...] = ()
+    model_ids: tuple[str, ...] = ()
     # opencode's own running totals for the session; ``None`` when the store holds no value.
     cost_usd: float | None = None
     tokens_input: int | None = None
@@ -83,12 +85,14 @@ def _model(raw) -> tuple[str | None, str | None]:
 
 def list_sessions(db) -> list[OpencodeHeader]:
     """Metadata-only listing of every ``session_v2`` row; record bodies are not read."""
-    providers = defaultdict(set)
-    for session_id, provider in db.execute(
-            "SELECT DISTINCT session_id, json_extract(data, '$.model.providerID') FROM session_message "
-            "WHERE type='assistant' AND json_valid(data)"):
+    providers, model_ids = defaultdict(set), defaultdict(set)
+    for session_id, provider, model_id in db.execute(
+            "SELECT DISTINCT session_id, json_extract(data, '$.model.providerID'), json_extract(data, '$.model.id') "
+            "FROM session_message WHERE type='assistant' AND json_valid(data)"):
         if isinstance(provider, str) and provider:
             providers[session_id].add(provider)
+        if isinstance(model_id, str) and model_id:
+            model_ids[session_id].add(model_id)
     rows = db.execute(
         'SELECT s.id, s.title, s.slug, s.directory, s.time_created, s.time_updated, s.model, '
         f'(SELECT count(*) FROM session_message m WHERE m.session_id=s.id AND m.{NOT_STATE_MARKER}), '
@@ -96,7 +100,7 @@ def list_sessions(db) -> list[OpencodeHeader]:
         'FROM session_v2 s ORDER BY s.id', STATE_MARKERS)
     return [OpencodeHeader(str(session_id), str(title or slug or ''), str(directory or ''), created, updated,
                            count, *_model(model), tuple(sorted(providers[session_id])),
-                           None if cost is None else round(cost, COST_DECIMALS), *tokens)
+                           tuple(sorted(model_ids[session_id])), None if cost is None else round(cost, COST_DECIMALS), *tokens)
             for session_id, title, slug, directory, created, updated, model, count, cost, *tokens in rows]
 
 

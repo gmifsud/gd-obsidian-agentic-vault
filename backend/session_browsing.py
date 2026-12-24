@@ -93,10 +93,21 @@ def kilo_records(path, label):
                         row['time_created'], row['time_updated'], row['messages'])
 
 
+def served_model(source) -> tuple[str, str]:
+    """Providers and models that served assistant records; the last selection only when none named one."""
+    return (', '.join(source.model_providers) or source.model_provider or '',
+            ', '.join(source.model_ids) or source.model_id or '')
+
+
+def _model_fields(source) -> dict:
+    provider, model = served_model(source)
+    return {key: value for key, value in (('modelProvider', provider), ('model', model)) if value}
+
+
 def opencode_records(path, label):
     with closing(connect(path)) as db:
         for header in opencode_store.list_sessions(db):
-            model = {key: value for key, value in (('modelProvider', header.model_provider), ('model', header.model_id)) if value}
+            model = _model_fields(header)
             yield entry('opencode', label, 'opencode', path, header.session_id, header.title, header.directory,
                         header.created_at, header.updated_at, header.record_count, **model,
                         **({} if header.record_count else {'parseStatus': 'metadata-only'}))
@@ -105,7 +116,7 @@ def opencode_records(path, label):
 def pi_records(root, label):
     for path in sorted(root.rglob('*.jsonl')):
         session = pi_store.parse(read_source(path), pi_store.filename_id(path))
-        model = {key: value for key, value in (('modelProvider', session.model_provider), ('model', session.model_id)) if value}
+        model = _model_fields(session)
         yield entry('pi', label, 'pi', path, session.session_id, session.title, session.cwd, session.started_at,
                     session.updated_at, session.message_count, path.stat().st_size, **model,
                     **({} if session.events else {'parseStatus': 'metadata-only'}))

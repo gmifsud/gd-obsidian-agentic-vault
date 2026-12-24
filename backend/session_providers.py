@@ -771,11 +771,12 @@ def discover_copilot_sessions(base_path: Path | str) -> list[SessionRecord]:
 
 def _native_record(provider: str, store: Path, source, **fields) -> SessionRecord:
     """Build a record whose key equals the Sessions page identity for the same store and session."""
+    from session_browsing import served_model
     usage = {name: getattr(source, name) for name in USAGE_FIELDS}
+    model_provider, model = served_model(source)
     return SessionRecord(provider=provider, session_id=source.session_id, source_path=store.as_posix(),
-                         source_scope=os.path.normcase(str(store.resolve())), model=source.model_id or "",
-                         model_provider=", ".join(source.model_providers) or source.model_provider or "",
-                         **usage, **fields)
+                         source_scope=os.path.normcase(str(store.resolve())), model=model,
+                         model_provider=model_provider, **usage, **fields)
 
 
 def discover_opencode_sessions(base_path: Path | str) -> list[SessionRecord]:

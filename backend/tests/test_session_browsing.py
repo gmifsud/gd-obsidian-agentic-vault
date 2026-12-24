@@ -101,7 +101,9 @@ def test_opencode_listing_model_paging_and_locators(tmp_path, monkeypatch):
     import opencode_fixtures as fx
     import session_browsing
     path = fx.create(tmp_path / 'opencode.db')
-    fx.session(path, 's1', fx.EXCHANGE + [('user', {'text': f'Turn {n}'}) for n in range(30)])
+    # The last selection never served a record; the listing shows what the assistant records name.
+    fx.session(path, 's1', fx.EXCHANGE + [('user', {'text': f'Turn {n}'}) for n in range(30)],
+               model={'providerID': 'openai', 'id': 'selected-only'})
     fx.session(path, 's0', model=None)
     monkeypatch.setattr(session_browsing, 'stores', lambda: [('opencode', 'opencode', 'opencode', path)])
     listing = execute('browse_sessions', {'providers': ['opencode']})
@@ -127,7 +129,8 @@ def test_pi_listing_model_and_transcript(tmp_path):
     assert outcomes[0]['status'] == 'complete' and len(records) == 2
     broken, good = sorted(records, key=lambda r: r['messageCount'])
     assert (good['_native'], good['topic'], good['project'], good['messageCount']) == ('pi-session-1', 'Run the check', 'D:/synthetic', 5)
-    assert (good['modelProvider'], good['model'], good['sizeBytes']) == ('anthropic', 'synthetic-model', path.stat().st_size)
+    assert (good['modelProvider'], good['model'], good['sizeBytes']) == (
+        'anthropic, openai', 'other-model, synthetic-model', path.stat().st_size)
     assert broken['_native'] == 'broken' and broken['parseStatus'] == 'metadata-only'
     messages, diagnostics = read_record(good)
     assert [m['locator'] for m in messages][:2] == ['L3.1', 'L4.1'] and not diagnostics
