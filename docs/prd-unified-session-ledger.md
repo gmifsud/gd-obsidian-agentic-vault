@@ -2,8 +2,10 @@
 title: Unified session ledger
 type: prd
 date: 2026-12-24
-status: proposed
-execution_approved: false
+status: slices-1-to-3-complete
+execution_approved: true
+approved_date: 2026-12-24
+approved_scope: slices 1 to 3
 baseline: b6185b935c2578d037432ce8fc39b6faa4df5150
 tags: [vaum, sessions, usage, opentelemetry]
 ---
@@ -84,10 +86,37 @@ The first approval requested covers slice 1. Each later slice needs its own sign
 - Each slice is built test first, then checked with `pytest` and `validate`.
 - This document is extended as each slice is approved and completed.
 
+## Slice 1 result
+
+Implemented on branch `feat/opencode-source` on 2026-12-24.
+
+- **Reader.** `backend/opencode_store.py` lists `session_v2` and reads `session_message` in `seq` order. The `model-switched` and `agent-switched` records are editor state and take no record position.
+- **Browsing.** The store is configured by `OPENCODE_DB`. The Sessions page lists opencode sessions with model provider and model, and a search for a model provider filters on it.
+- **Sampling.** `OpencodeAdapter` reads inside one transaction and derives the revision from the transcript records read. opencode is an optional stratum.
+- **Run against the live store.** All 321 sessions are listed, and 239 carry a model. Only 37 hold transcript records. The other 284 hold switch markers or nothing, are listed as metadata only and are counted as frame exclusions. All 37 collect with a repeatable revision.
+- **Tests.** Nine new backend tests and one new frontend test pass. The 29 backend failures and one frontend failure present at the baseline are unchanged. They report that `vault/` does not exist.
+
+## Slice 2 result
+
+Implemented on 2026-12-24 in the same working tree as slice 1.
+
+- **Reader.** `backend/pi_store.py` parses one JSONL file per session. Every line is a record position. Tool calls are paired with their result or error by call ID.
+- **Browsing and sampling.** The folder is configured by `PI_SESSIONS_PATH`. `PiAdapter` uses the archive pattern, so an unchanged file stat proves stability. Pi is an optional stratum.
+- **Run against the live store.** The one Pi session lists with its model, replays as 92 events from 64 records with no diagnostics, and pairs all 30 tool calls. Its model provider is `openai-codex`, so it spent no Anthropic credit.
+- **Tests.** Six new backend tests pass. The baseline failures are unchanged.
+
+## Slice 3 result
+
+Investigated on 2026-12-24. No code was written.
+
+- **Evidence examined.** Amp's local runner file, its log message names, the launch fields in every Claude Code transcript, and the `originator` field in every Codex rollout.
+- **Finding.** Amp does not leave sessions in the Claude Code or Codex stores. Its runner file names five threads in four working directories. None of those directories has a Claude Code project folder. Two have one Codex rollout each, and every Codex originator on this machine is `Codex Desktop`, `zed` or `wu`. Claude Code launch values are `claude-desktop`, `sdk-ts`, `cli` and `sdk-cli`.
+- **Consequence.** Amp threads live on Amp's servers. From disk the Vault can know only a thread ID and its working directory. No origin marker exists, so Amp sessions stay outside the catalogue unless Amp offers an export.
+
 ## References and approval
 
 - Sampling and evidence conventions are in the [automated session discovery PRD](prd-automated-session-discovery.md) and the [Cursor adapter design](design-cursor-session-adapter-2026-12-10.md).
 - Claude Platform telemetry: [overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry), [API setup](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api) and [span reference](https://platform.claude.com/docs/en/api/opentelemetry/spans).
 - Claude Code telemetry: [monitoring usage](https://code.claude.com/docs/en/monitoring-usage). It is not required by any slice here.
 
-Gregory's explicit sign-off on slice 1 is the gate for execution code.
+Gregory signed off slice 1 and then slices 2 and 3 on 2026-12-24. Slices 4 and 5 each need their own sign-off.

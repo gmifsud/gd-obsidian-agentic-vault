@@ -61,9 +61,23 @@ const PROVIDER_META: Record<string, { label: string; color: string; bgColor: str
     borderColor: 'border-cyan-800/50',
     icon: '💬',
   },
+  opencode: {
+    label: 'opencode',
+    color: 'text-amber-400',
+    bgColor: 'bg-amber-950/30',
+    borderColor: 'border-amber-800/50',
+    icon: '🟡',
+  },
+  pi: {
+    label: 'Pi',
+    color: 'text-teal-400',
+    bgColor: 'bg-teal-950/30',
+    borderColor: 'border-teal-800/50',
+    icon: '🥧',
+  },
 };
 
-const ALL_PROVIDERS: SessionProvider[] = ['claude', 'codex', 'cursor', 'gemini', 'kilocode', 'copilot'];
+const ALL_PROVIDERS: SessionProvider[] = ['claude', 'codex', 'cursor', 'gemini', 'kilocode', 'copilot', 'opencode', 'pi'];
 
 // ============================================
 // Helpers
@@ -645,6 +659,7 @@ function SessionBrowser() {
                       </div>
                       <div className="flex items-center gap-3 text-[10px] text-[var(--color-text-muted)]">
                         <span className={meta.color}>{session.sourceLabel || meta.label}</span>
+                        {session.model && <span className="truncate" title="Model provider and model">{session.modelProvider ? `${session.modelProvider} · ` : ''}{session.model}</span>}
                         <span className="flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           {formatRelativeTime(session.lastModified)}

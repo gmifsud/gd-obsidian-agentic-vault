@@ -16,5 +16,14 @@ test('provider queries exclude another provider with a matching project path', (
   }
   assert.equal(matchesSession(claude, 'repos/kilocode'), true);
   assert.equal(matchesSession(kilo, 'backend'), true);
-  assert.equal(SESSION_PROVIDERS.length, 6);
+  assert.equal(SESSION_PROVIDERS.length, 8);
+});
+
+test('opencode sessions match by harness and by the model provider that served them', () => {
+  const direct = {provider:'opencode', project:'Backend', id:'one', modelProvider:'anthropic', model:'synthetic-model'};
+  const gateway = {...direct, id:'two', modelProvider:'kilo'};
+  for (const query of ['opencode', 'Open Code']) assert.equal(matchesSession(direct, query), true);
+  assert.equal(matchesSession(direct, 'anthropic'), true);
+  assert.equal(matchesSession(gateway, 'anthropic'), false);
+  assert.equal(matchesSession(gateway, 'synthetic-model'), true);
 });

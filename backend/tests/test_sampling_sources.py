@@ -6,6 +6,8 @@ import sqlite3
 import pytest
 
 import cursor_fixtures as fx
+import opencode_fixtures as ofx
+import pi_fixtures as pfx
 import session_sampling as sampling
 from sampling_sources import ADAPTERS
 from session_browsing import source_key
@@ -37,7 +39,18 @@ def cursor_root(tmp_path):
     return path
 
 
-BUILDERS = {'claude': claude_root, 'codex': codex_root, 'cursor': cursor_root}
+def opencode_root(tmp_path):
+    path = ofx.create(tmp_path / 'opencode.db')
+    ofx.session(path, 's1', ofx.EXCHANGE)
+    return path
+
+
+def pi_root(tmp_path):
+    pfx.write(tmp_path / 'pi')
+    return tmp_path / 'pi'
+
+
+BUILDERS = {'claude': claude_root, 'codex': codex_root, 'cursor': cursor_root, 'opencode': opencode_root, 'pi': pi_root}
 
 
 @pytest.mark.parametrize('provider', sorted(ADAPTERS))
@@ -100,3 +113,54 @@ def test_cursor_collect_is_stable_while_cursor_writes(tmp_path):
         writer.rollback()
         writer.close()
     assert case['status'] == 'collected' and case['record_extent'] == 5
+
+
+def test_opencode_stratum_drawn_with_exclusions_and_linked_identity(tmp_path):
+    """Ledger PRD slice 1: opencode joins the draw, empty sessions are counted, keys match the Sessions page."""
+    db = ofx.create(tmp_path / 'opencode.db')
+    for index in range(25):
+        ofx.session(db, f's{index:02d}', ofx.EXCHANGE)
+    ofx.session(db, 'empty')
+    roots = {'claude': claude_root(tmp_path), 'codex': codex_root(tmp_path), 'opencode': db}
+    manifest = json.loads((sampling.gather(roots, tmp_path / 'cache', 3) / 'manifest.json').read_text(encoding='utf-8'))
+    cases = [case for case in manifest['cases'] if case['provider'] == 'opencode']
+    assert len(manifest['frames']['opencode']) == 25 and len(cases) == 20
+    assert manifest['frame_exclusions'] == {'opencode': {'empty': 1}}
+    assert all(case['status'] == 'collected' and case['window'] == [1, 5] and case['packet'] for case in cases)
+    assert all(case['source_key'] == source_key('opencode', db, case['identity']) for case in cases)
+
+
+def test_opencode_collect_is_stable_while_opencode_writes(tmp_path):
+    """Ledger PRD slice 1: an open writer on the live WAL store does not invalidate collection."""
+    db = ofx.create(tmp_path / 'opencode.db', wal=True)
+    ofx.session(db, 's1', ofx.EXCHANGE)
+    writer = sqlite3.connect(db)
+    try:
+        writer.execute('BEGIN IMMEDIATE')
+        writer.execute("INSERT INTO session_message VALUES('other','s1','user',99,1,1,'{}')")
+        case = sampling.collect_case(db, 'opencode', 's1', ['opencode.db'], 3)
+    finally:
+        writer.rollback()
+        writer.close()
+    assert case['status'] == 'collected' and case['record_extent'] == 5
+
+
+def test_pi_stratum_links_to_the_sessions_page_and_detects_a_changed_file(tmp_path, monkeypatch):
+    """Ledger PRD slice 2: Pi joins the draw, keys match the Sessions page, a file changed mid-read is refused."""
+    root = (tmp_path / 'pi').resolve()
+    path = pfx.write(root)
+    roots = {'claude': claude_root(tmp_path), 'codex': codex_root(tmp_path), 'pi': root}
+    manifest = json.loads((sampling.gather(roots, tmp_path / 'cache', 3) / 'manifest.json').read_text(encoding='utf-8'))
+    case, = [case for case in manifest['cases'] if case['provider'] == 'pi']
+    assert case['status'] == 'collected' and case['window'] == [1, 8] and case['session_id'] == 'pi-session-1'
+    assert case['source_key'] == source_key('pi', path, 'pi-session-1')
+    adapter = ADAPTERS['pi']
+    original = adapter.read
+
+    def read_then_append(*args):
+        evidence = original(*args)
+        path.write_text(path.read_text(encoding='utf-8') + '\n{}', encoding='utf-8')
+        return evidence
+    monkeypatch.setattr(adapter, 'read', read_then_append)
+    changed = sampling.collect_case(root, 'pi', case['identity'], case['paths'], 3)
+    assert changed['status'] == 'unavailable' and 'changed during collection' in changed['reason']

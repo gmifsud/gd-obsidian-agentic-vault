@@ -15,6 +15,8 @@ from pathlib import Path
 import sqlite3
 
 import cursor_store
+import opencode_store
+import pi_store
 from session_analysis import codex_transcript_evidence
 from session_browsing import connect, source_key
 from session_providers import codex_file_record, codex_filename_id, read_codex_transcript
@@ -114,6 +116,19 @@ class CodexAdapter(_JsonlArchive):
         return SourceEvidence(record.session_id, record.source_key, revision, events, diagnostics, records)
 
 
+class PiAdapter(_JsonlArchive):
+    provider = 'pi'
+
+    def identify(self, root, folder, path, relative):
+        return relative
+
+    def read(self, root, path, identity, max_bytes):
+        raw = read_source(path)
+        session = pi_store.parse(raw, pi_store.filename_id(path))
+        return SourceEvidence(session.session_id, source_key(self.provider, path, session.session_id), digest(raw),
+                              list(session.events), list(session.diagnostics), session.record_extent)
+
+
 class CursorAdapter:
     """All conversations share one live SQLite store, so a file stat cannot prove stability.
 
@@ -148,4 +163,38 @@ class CursorAdapter:
                               list(conversation.events), list(conversation.diagnostics), conversation.record_extent)
 
 
-ADAPTERS = {adapter.provider: adapter for adapter in (ClaudeCodeAdapter(), CodexAdapter(), CursorAdapter())}
+
+class OpencodeAdapter:
+    """Every session shares one live SQLite store, so a file stat cannot prove stability.
+
+    Each read happens inside one read transaction, and the revision is derived from the ordered
+    transcript records that were read.
+    """
+
+    provider = 'opencode'
+
+    def frame(self, root: Path) -> Frame:
+        path = Path(root).resolve(strict=True)
+        if not path.is_file():
+            raise ValueError('opencode store is not a database file')
+        try:
+            with closing(connect(path)) as db:
+                headers = opencode_store.list_sessions(db)
+        except sqlite3.Error as error:
+            raise ValueError(f'opencode store unreadable: {error}') from error
+        identities = {h.session_id: [path.name] for h in headers if h.record_count}
+        return Frame(dict(sorted(identities.items())), {opencode_store.EXCLUDED_EMPTY: len(headers) - len(identities)})
+
+    def collect(self, root: Path, identity: str, paths: list[str], max_bytes: int) -> SourceEvidence:
+        path = Path(root).resolve(strict=True)
+        try:
+            with closing(connect(path)) as db:
+                session = opencode_store.read_session(db, identity, max_bytes=max_bytes)
+        except sqlite3.Error as error:
+            raise ValueError(f'opencode store unreadable: {error}') from error
+        return SourceEvidence(identity, source_key(self.provider, path, identity), session.revision,
+                              list(session.events), list(session.diagnostics), session.record_extent)
+
+
+ADAPTERS = {adapter.provider: adapter
+            for adapter in (ClaudeCodeAdapter(), CodexAdapter(), CursorAdapter(), OpencodeAdapter(), PiAdapter())}

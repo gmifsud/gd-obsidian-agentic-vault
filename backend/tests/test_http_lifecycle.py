@@ -21,7 +21,7 @@ def test_http_native_browse_draft_review_conflict_and_export(tmp_path):
            'CODEX_SESSIONS_PATH': str(Path(transcript.record.source_path).parent)}
     for name in ('CLAUDE', 'CURSOR', 'GEMINI', 'KILOCODE'):
         env[name + '_SESSIONS_PATH'] = str(tmp_path / 'unavailable')
-    for name in ('CLAUDE_DESKTOP_SESSIONS_PATH', 'CLAUDE_COWORK_SESSIONS_PATH', 'CURSOR_GLOBAL_DB', 'KILO_CLI_DB', 'KILO_RC_DB'):
+    for name in ('CLAUDE_DESKTOP_SESSIONS_PATH', 'CLAUDE_COWORK_SESSIONS_PATH', 'CURSOR_GLOBAL_DB', 'KILO_CLI_DB', 'KILO_RC_DB', 'OPENCODE_DB', 'PI_SESSIONS_PATH'):
         env[name] = str(tmp_path / 'unavailable')
     claude = tmp_path / 'claude-projects'
     for name in ('first', 'second'):

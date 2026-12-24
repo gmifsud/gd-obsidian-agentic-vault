@@ -95,3 +95,40 @@ def test_codex_source_selection_stays_within_discovered_store(tmp_path, monkeypa
     assert Path(selected.record.source_path)==copy
     with pytest.raises(ValueError):
         find_session('codex',transcript.record.session_id,tmp_path,source_path=str(tmp_path/'outside.jsonl'))
+
+
+def test_opencode_listing_model_paging_and_locators(tmp_path, monkeypatch):
+    import opencode_fixtures as fx
+    import session_browsing
+    path = fx.create(tmp_path / 'opencode.db')
+    fx.session(path, 's1', fx.EXCHANGE + [('user', {'text': f'Turn {n}'}) for n in range(30)])
+    fx.session(path, 's0', model=None)
+    monkeypatch.setattr(session_browsing, 'stores', lambda: [('opencode', 'opencode', 'opencode', path)])
+    listing = execute('browse_sessions', {'providers': ['opencode']})
+    empty, full = sorted(listing['sessions'], key=lambda s: s['messageCount'])
+    assert listing['outcomes'][0]['status'] == 'complete' and listing['outcomes'][0]['count'] == 2
+    assert (full['modelProvider'], full['model'], full['messageCount']) == ('anthropic', 'synthetic-model', 35)
+    assert empty['parseStatus'] == 'metadata-only' and 'model' not in empty
+    first = execute('browse_detail', {'provider': 'opencode', 'id': full['id']})
+    second = execute('browse_detail', {'provider': 'opencode', 'id': full['id'], 'offset': 30})
+    assert [m['locator'] for m in first['messages'][:3]] == ['S2', 'S3.1', 'S3.2'] and first['nextOffset'] == 30
+    assert first['messages'][0]['timestamp'].startswith('1970-01-01T00:00:01')
+    assert second['messages'][-1]['content'] == 'Turn 29' and second['nextOffset'] is None
+    assert first['record']['source_revision'] == second['record']['source_revision'] and not first['qualified']
+    assert execute('browse_detail', {'provider': 'opencode', 'id': empty['id']})['diagnostics']
+
+
+def test_pi_listing_model_and_transcript(tmp_path):
+    import pi_fixtures as fx
+    root = tmp_path / 'pi'
+    path = fx.write(root)
+    fx.write(root, ['{not json'], name='2026-01-02T00-00-00-000Z_broken.jsonl')
+    records, outcomes = discover(['pi'], [('pi', 'Pi', 'pi', root)])
+    assert outcomes[0]['status'] == 'complete' and len(records) == 2
+    broken, good = sorted(records, key=lambda r: r['messageCount'])
+    assert (good['_native'], good['topic'], good['project'], good['messageCount']) == ('pi-session-1', 'Run the check', 'D:/synthetic', 5)
+    assert (good['modelProvider'], good['model'], good['sizeBytes']) == ('anthropic', 'synthetic-model', path.stat().st_size)
+    assert broken['_native'] == 'broken' and broken['parseStatus'] == 'metadata-only'
+    messages, diagnostics = read_record(good)
+    assert [m['locator'] for m in messages][:2] == ['L3.1', 'L4.1'] and not diagnostics
+    assert read_record(broken) == ([], ['L1: malformed JSON'])

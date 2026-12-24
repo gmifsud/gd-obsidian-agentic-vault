@@ -196,7 +196,7 @@ export async function runOrchestratorCommand(command: string, args: string[]): P
 // Session Explorer API Layer
 // ============================================
 
-export type SessionProvider = 'claude' | 'codex' | 'cursor' | 'gemini' | 'kilocode' | 'copilot';
+export type SessionProvider = 'claude' | 'codex' | 'cursor' | 'gemini' | 'kilocode' | 'copilot' | 'opencode' | 'pi';
 
 export interface SessionSummary {
   sourceLabel?: string;
@@ -209,6 +209,8 @@ export interface SessionSummary {
   sizeBytes: number;
   sourcePath: string;
   topic?: string;
+  modelProvider?: string;
+  model?: string;
   sourceKey?: string;
   sourceRevision?: string;
   parseStatus?: string;

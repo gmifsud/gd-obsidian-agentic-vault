@@ -8,6 +8,9 @@ import os
 import sqlite3
 
 import cursor_store
+import opencode_store
+import pi_store
+from session_replay import read_source
 
 
 def configured(name, default):
@@ -26,6 +29,8 @@ def stores():
         ('cursor', 'Cursor workspace', 'workspace', workspace),
         ('kilocode', 'Kilo CLI', 'kilo', configured('KILO_CLI_DB', home / '.local/share/kilo/kilo.db')),
         ('kilocode', 'Kilo CLI RC', 'kilo', configured('KILO_RC_DB', home / '.local/share/kilo/kilo-rc.db')),
+        ('opencode', 'opencode', 'opencode', configured('OPENCODE_DB', home / '.local/share/opencode/opencode.db')),
+        ('pi', 'Pi', 'pi', configured('PI_SESSIONS_PATH', home / '.pi/agent/sessions')),
         ('claude', 'Claude Desktop', 'desktop', configured('CLAUDE_DESKTOP_SESSIONS_PATH', app / 'Claude/claude-code-sessions')),
         ('claude', 'Claude Cowork', 'cowork', configured('CLAUDE_COWORK_SESSIONS_PATH', app / 'Claude/local-agent-mode-sessions')),
     ]
@@ -88,6 +93,24 @@ def kilo_records(path, label):
                         row['time_created'], row['time_updated'], row['messages'])
 
 
+def opencode_records(path, label):
+    with closing(connect(path)) as db:
+        for header in opencode_store.list_sessions(db):
+            model = {key: value for key, value in (('modelProvider', header.model_provider), ('model', header.model_id)) if value}
+            yield entry('opencode', label, 'opencode', path, header.session_id, header.title, header.directory,
+                        header.created_at, header.updated_at, header.record_count, **model,
+                        **({} if header.record_count else {'parseStatus': 'metadata-only'}))
+
+
+def pi_records(root, label):
+    for path in sorted(root.rglob('*.jsonl')):
+        session = pi_store.parse(read_source(path), pi_store.filename_id(path))
+        model = {key: value for key, value in (('modelProvider', session.model_provider), ('model', session.model_id)) if value}
+        yield entry('pi', label, 'pi', path, session.session_id, session.title, session.cwd, session.started_at,
+                    session.updated_at, session.message_count, path.stat().st_size, **model,
+                    **({} if session.events else {'parseStatus': 'metadata-only'}))
+
+
 def claude_records(root, label, kind):
     for path in sorted(root.rglob('*.json')):
         if not path.name.startswith(('local_', 'sess_')):
@@ -125,7 +148,8 @@ def discover(providers, source_stores=None):
                 if errors:
                     outcome.update(status='partial', error='; '.join(errors))
             else:
-                reader = cursor_records(path, label) if kind == 'cursor' else kilo_records(path, label) if kind == 'kilo' else claude_records(path, label, kind)
+                native = {'cursor': cursor_records, 'kilo': kilo_records, 'opencode': opencode_records, 'pi': pi_records}
+                reader = native[kind](path, label) if kind in native else claude_records(path, label, kind)
                 for rec in reader:
                     records.append(rec); outcome['count'] += 1
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
@@ -150,6 +174,20 @@ def read_record(rec):
         messages = [message(event.role, event.text, event.timestamp, event.kind) | {'locator': event.locator}
                     for event in conversation.events]
         diagnostics.extend(conversation.diagnostics)
+    elif kind == 'opencode':
+        with closing(connect(path)) as db:  # one read transaction: a consistent snapshot while opencode writes
+            try:
+                session = opencode_store.read_session(db, native)
+            except opencode_store.OpencodeStoreError as error:
+                return [], [str(error)]
+        messages = [message(event.role, event.text, event.timestamp, event.kind) | {'locator': event.locator}
+                    for event in session.events]
+        diagnostics.extend(session.diagnostics)
+    elif kind == 'pi':
+        session = pi_store.parse(read_source(path), pi_store.filename_id(path))
+        messages = [message(event.role, event.text, event.timestamp, event.kind) | {'locator': event.locator}
+                    for event in session.events]
+        diagnostics.extend(session.diagnostics)
     elif kind == 'kilo':
         with closing(connect(path)) as db:
             for row in db.execute('SELECT * FROM message WHERE session_id=? ORDER BY time_created,id', (native,)):

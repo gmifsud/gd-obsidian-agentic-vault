@@ -24,7 +24,7 @@ REVIEW_PER_PROVIDER = 5
 # Required strata: a missing or unreadable archive fails the run (PRD random discovery sample).
 PROVIDERS = ('claude', 'codex')
 # Optional strata: sampled when their store exists; otherwise recorded in ``unavailable_strata``.
-OPTIONAL_PROVIDERS = ('cursor',)
+OPTIONAL_PROVIDERS = ('cursor', 'opencode', 'pi')
 SAMPLE_ROOT = CACHE_ROOT / 'session-sampling'
 PILOT_SEED = 20261201
 PILOT_VAULT = Path(__file__).resolve().parents[1] / 'VauM'
@@ -42,6 +42,8 @@ def source_roots(layout):
         roots['claude'] = Path(os.environ['CLAUDE_CONFIG_DIR']) / 'projects'
     # The sampler reads Cursor's global store, not the legacy per-workspace aggregates.
     roots['cursor'] = next(path for _, _, kind, path in stores() if kind == 'cursor')
+    roots['opencode'] = next(path for _, _, kind, path in stores() if kind == 'opencode')
+    roots['pi'] = next(path for _, _, kind, path in stores() if kind == 'pi')
     return roots
 
 

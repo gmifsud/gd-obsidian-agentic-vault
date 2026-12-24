@@ -568,7 +568,7 @@ router.get('/api/sessions', async (req, res) => {
 
   const providers = providerFilter
     ? providerFilter.split(',').map(p => p.trim().toLowerCase())
-    : ['claude', 'codex', 'cursor', 'gemini', 'kilocode', 'copilot'];
+    : ['claude', 'codex', 'cursor', 'gemini', 'kilocode', 'copilot', 'opencode', 'pi'];
 
   const legacy = (provider, source, root, reader) => {
     if (!providers.includes(provider)) return;
@@ -590,7 +590,7 @@ router.get('/api/sessions', async (req, res) => {
   legacy('gemini', 'Gemini', paths.gemini, discoverGeminiSessions);
   legacy('kilocode', 'Kilo VS Code extension', paths.kilocode, discoverKiloCodeSessions);
   legacy('copilot', 'Obsidian Copilot', copilotConversationsDir(), discoverCopilotSessions);
-  const nativeProviders = providers.filter(p => ['claude', 'cursor', 'kilocode'].includes(p));
+  const nativeProviders = providers.filter(p => ['claude', 'cursor', 'kilocode', 'opencode', 'pi'].includes(p));
   if (nativeProviders.length) {
     try {
       const native = await engineCall('browse_sessions', {providers: nativeProviders});
