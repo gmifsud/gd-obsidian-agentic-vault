@@ -94,3 +94,4 @@ Review weekly — prune anything stale.
 - Each Vault carries its own layout in `vault.config.yaml`; no built-in default (review decision 2–3).
 - Zone and write permission are separate facts (review decision 1).
 - Harness transcripts stay in the harness store; `35_Sessions/` holds catalogue notes (review 8.10).
+- `vault/` is the committed Blueprint that tests and the generator read; `VauM/` is the live pilot Vault, selected by `VAULT_PATH` in `.env`. Never point tests at `VauM/` (2026-12-27).
