@@ -54,3 +54,9 @@ def test_usage_is_summed_over_assistant_messages_and_unknown_when_absent():
     assert session.cost_usd == 0.0135 and session.model_providers == ('anthropic', 'openai')
     bare = parse([fx.message('assistant', [{'type': 'text', 'text': 'No usage recorded'}])])
     assert (bare.tokens_input, bare.cost_usd, bare.model_providers) == (None, None, ())
+
+
+def test_cost_is_split_by_the_provider_of_each_assistant_message():
+    assert parse(fx.EXCHANGE).cost_by_provider == (('anthropic', 0.0125), ('openai', 0.001))
+    unpriced = parse([fx.message('assistant', [], provider='anthropic', usage={'input': 1})])
+    assert unpriced.cost_by_provider == ()

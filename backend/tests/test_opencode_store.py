@@ -103,3 +103,18 @@ def test_usage_totals_come_from_the_store_and_list_every_model_provider(tmp_path
         1.25, 100, 20, 300, 0)
     assert known.model_providers == ('anthropic', 'kilo')
     assert (unknown.cost_usd, unknown.tokens_input, unknown.model_providers) == (None, None, ())
+
+
+def test_cost_is_split_by_the_provider_of_each_assistant_record(tmp_path):
+    # A session mixing a direct provider and a gateway; a record without a cost adds nothing.
+    path = fx.create(tmp_path / 'opencode.db')
+    anthropic, kilo = fx.MODEL, {'providerID': 'kilo', 'id': 'gateway-model'}
+    fx.session(path, 's1', [('assistant', {'model': anthropic, 'cost': 1.5, 'content': []}),
+                            ('assistant', {'model': kilo, 'cost': 0.25, 'content': []}),
+                            ('assistant', {'model': anthropic, 'cost': 0.1, 'content': []}),
+                            ('assistant', {'model': kilo, 'content': []})])
+    fx.session(path, 's0', fx.EXCHANGE)
+    with closing(connect(path)) as db:
+        unpriced, mixed = opencode_store.list_sessions(db)
+    assert mixed.cost_by_provider == (('anthropic', 1.6), ('kilo', 0.25))
+    assert unpriced.cost_by_provider == ()

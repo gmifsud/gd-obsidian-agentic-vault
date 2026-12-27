@@ -45,6 +45,8 @@ class PiSession:
     tokens_output: int | None = None
     tokens_cache_read: int | None = None
     tokens_cache_write: int | None = None
+    # ``(provider, USD)`` summed over the assistant messages that recorded a cost.
+    cost_by_provider: tuple[tuple[str, float], ...] = ()
 
 
 def filename_id(path: Path) -> str:
@@ -114,6 +116,12 @@ def _link_tool_calls(events: list[Event], counts: Counter) -> list[Event]:
     return linked
 
 
+def _message_cost(message: dict) -> float | None:
+    usage = message.get('usage') if isinstance(message.get('usage'), dict) else {}
+    cost = usage['cost'].get('total') if isinstance(usage.get('cost'), dict) else None
+    return cost if isinstance(cost, (int, float)) else None
+
+
 def _add_usage(totals: dict, message: dict) -> None:
     usage = message.get('usage')
     if not isinstance(usage, dict):
@@ -121,8 +129,8 @@ def _add_usage(totals: dict, message: dict) -> None:
     for name, key in USAGE_FIELDS:
         if isinstance(usage.get(key), (int, float)):
             totals[name] = totals.get(name, 0) + usage[key]
-    cost = usage['cost'].get('total') if isinstance(usage.get('cost'), dict) else None
-    if isinstance(cost, (int, float)):
+    cost = _message_cost(message)
+    if cost is not None:
         totals['cost_usd'] = totals.get('cost_usd', 0) + cost
 
 
@@ -132,7 +140,7 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     header, model = {}, (None, None)
     events, diagnostics, counts = [], [], Counter()
     messages, last_time = 0, ''
-    totals, providers, model_ids = {}, set(), set()
+    totals, providers, model_ids, costs = {}, set(), set(), defaultdict(float)
     for position, line in enumerate(lines, 1):
         try:
             row = json.loads(line)
@@ -155,6 +163,8 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
                 if isinstance(row['message'].get('provider'), str) and row['message']['provider']:
                     providers.add(row['message']['provider'])
                     model = (model[0] or row['message']['provider'], model[1] or row['message'].get('model') or None)
+                    if _message_cost(row['message']) is not None:
+                        costs[row['message']['provider']] += _message_cost(row['message'])
                 if isinstance(row['message'].get('model'), str) and row['message']['model']:
                     model_ids.add(row['message']['model'])
             found = _message_events(position, row['message'], time, counts)
@@ -175,4 +185,5 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     return PiSession(str(header.get('id') or fallback_id), str(header.get('cwd') or ''),
                      ' '.join(title.split())[:TITLE_CHARS], str(header.get('timestamp') or ''), last_time,
                      *model, messages, tuple(events), tuple(diagnostics), len(lines), tuple(sorted(providers)), tuple(sorted(model_ids)),
+                     cost_by_provider=tuple((name, round(cost, COST_DECIMALS)) for name, cost in sorted(costs.items())),
                      **{name: round(value, COST_DECIMALS) if name == 'cost_usd' else value for name, value in totals.items()})

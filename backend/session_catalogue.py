@@ -178,7 +178,13 @@ def _source_fields(rec: SessionRecord) -> dict:
             'source': rec.source_path, 'project': rec.project, 'repo': rec.repository,
             'model': rec.model, 'started_at': rec.started_at, 'last_modified': rec.last_modified,
             'message_count': rec.message_count, 'size_bytes': rec.size_bytes,
-            'model_provider': rec.model_provider, **{name: getattr(rec, name) for name in USAGE_FIELDS}}
+            'model_provider': rec.model_provider, **{name: getattr(rec, name) for name in USAGE_FIELDS},
+            'cost_by_provider': _cost_by_provider_text(rec)}
+
+
+def _cost_by_provider_text(rec: SessionRecord) -> str:
+    """One scalar, like ``model_provider``: owned frontmatter fields must stay scalar to be refreshable."""
+    return ", ".join(f"{provider} {cost}" for provider, cost in rec.cost_by_provider)
 
 
 def _frontmatter(path: Path) -> dict:
@@ -244,6 +250,7 @@ def _record_note_text(rec: SessionRecord) -> str:
         f"- **Source:** `{rec.source_path}`{model_line}\n"
         f"- **Tokens:** {token_text}\n"
         f"- **Cost (USD):** {cost_text}\n"
+        + (f"- **Cost by provider (USD):** {_cost_by_provider_text(rec)}\n" if rec.cost_by_provider else "")
     )
 
 

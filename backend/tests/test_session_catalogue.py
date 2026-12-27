@@ -181,6 +181,18 @@ def test_a_store_without_usage_reports_it_as_unknown_and_a_refresh_adds_the_fiel
     assert refreshed.endswith("\nHuman remark\n") and "- **Cost (USD):** unknown" in refreshed
 
 
+def test_note_records_cost_by_provider_and_a_refresh_adds_it(tmp_path):
+    layout = _vault(tmp_path)
+    note, = catalogue_records(layout, [_record(cost_usd=1.85)]).written
+    assert yaml.safe_load(note.read_text(encoding="utf-8").split("---\n", 2)[1])["cost_by_provider"] == ""
+    split = _record(cost_usd=1.85, cost_by_provider=(("anthropic", 1.6), ("kilo", 0.25)))
+    updated, = catalogue_records(layout, [split]).updated
+    assert yaml.safe_load(updated.read_text(encoding="utf-8").split("---\n", 2)[1])["cost_by_provider"] == "anthropic 1.6, kilo 0.25"
+    fresh = _vault(tmp_path / "fresh")
+    text = catalogue_records(fresh, [split]).written[0].read_text(encoding="utf-8")
+    assert "- **Cost by provider (USD):** anthropic 1.6, kilo 0.25" in text
+
+
 def test_a_session_with_no_conversation_gets_no_note_and_is_counted(tmp_path):
     layout = _vault(tmp_path)
     empty = _record(session_id="ses-empty", parse_status="metadata-only")

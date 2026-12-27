@@ -37,6 +37,17 @@ def test_model_comes_from_the_assistant_records_that_name_the_provider(tmp_path)
     assert (pi.model_provider, pi.model) == ('anthropic, openai', 'other-model, synthetic-model')
 
 
+def test_scan_carries_cost_by_provider(tmp_path):
+    db = ofx.create(tmp_path / 'opencode.db')
+    ofx.session(db, 's1', [('user', {'text': 'Go'}), ('assistant', {'model': ofx.MODEL, 'cost': 0.5, 'content': []})])
+    root = tmp_path / 'pi'
+    pfx.write(root)
+    records, _ = scan_sessions(['opencode', 'pi'], {'opencode': db, 'pi': root})
+    opencode, pi = sorted(records, key=lambda r: r.provider)
+    assert opencode.cost_by_provider == (('anthropic', 0.5),)
+    assert pi.cost_by_provider == (('anthropic', 0.0125), ('openai', 0.001))
+
+
 def test_missing_native_stores_are_reported(tmp_path):
     _, outcomes = scan_sessions(['opencode', 'pi'], {'opencode': tmp_path / 'absent.db', 'pi': tmp_path / 'absent'})
     assert [o['status'] for o in outcomes] == ['error', 'error']

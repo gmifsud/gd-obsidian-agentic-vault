@@ -56,6 +56,8 @@ class OpencodeHeader:
     tokens_output: int | None = None
     tokens_cache_read: int | None = None
     tokens_cache_write: int | None = None
+    # ``(provider, USD)`` summed over the assistant records that recorded a cost; may differ from ``cost_usd``.
+    cost_by_provider: tuple[tuple[str, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,6 +95,13 @@ def list_sessions(db) -> list[OpencodeHeader]:
             providers[session_id].add(provider)
         if isinstance(model_id, str) and model_id:
             model_ids[session_id].add(model_id)
+    costs = defaultdict(list)
+    for session_id, provider, cost in db.execute(
+            "SELECT session_id, json_extract(data, '$.model.providerID') p, sum(json_extract(data, '$.cost')) "
+            "FROM session_message WHERE type='assistant' AND json_valid(data) "
+            "AND json_type(data, '$.cost') IN ('integer', 'real') GROUP BY session_id, p ORDER BY session_id, p"):
+        if isinstance(provider, str) and provider:
+            costs[session_id].append((provider, round(cost, COST_DECIMALS)))
     rows = db.execute(
         'SELECT s.id, s.title, s.slug, s.directory, s.time_created, s.time_updated, s.model, '
         f'(SELECT count(*) FROM session_message m WHERE m.session_id=s.id AND m.{NOT_STATE_MARKER}), '
@@ -100,7 +109,8 @@ def list_sessions(db) -> list[OpencodeHeader]:
         'FROM session_v2 s ORDER BY s.id', STATE_MARKERS)
     return [OpencodeHeader(str(session_id), str(title or slug or ''), str(directory or ''), created, updated,
                            count, *_model(model), tuple(sorted(providers[session_id])),
-                           tuple(sorted(model_ids[session_id])), None if cost is None else round(cost, COST_DECIMALS), *tokens)
+                           tuple(sorted(model_ids[session_id])), None if cost is None else round(cost, COST_DECIMALS), *tokens,
+                           cost_by_provider=tuple(costs[session_id]))
             for session_id, title, slug, directory, created, updated, model, count, cost, *tokens in rows]
 
 

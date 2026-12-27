@@ -55,6 +55,8 @@ class SessionRecord:
     tokens_output: int | None = None
     tokens_cache_read: int | None = None
     tokens_cache_write: int | None = None
+    # ``(provider, USD)`` summed per record that served it; empty when the store records no per-record cost.
+    cost_by_provider: tuple[tuple[str, float], ...] = ()
 
     @property
     def source_key(self) -> str:
@@ -776,7 +778,7 @@ def _native_record(provider: str, store: Path, source, **fields) -> SessionRecor
     model_provider, model = served_model(source)
     return SessionRecord(provider=provider, session_id=source.session_id, source_path=store.as_posix(),
                          source_scope=os.path.normcase(str(store.resolve())), model=model,
-                         model_provider=model_provider, **usage, **fields)
+                         model_provider=model_provider, cost_by_provider=source.cost_by_provider, **usage, **fields)
 
 
 def discover_opencode_sessions(base_path: Path | str) -> list[SessionRecord]:
