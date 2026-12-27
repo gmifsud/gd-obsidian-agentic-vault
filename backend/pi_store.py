@@ -9,6 +9,8 @@ from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 
+import billing
+from billing import CostLine
 from session_replay import Event, json_text
 
 
@@ -45,7 +47,9 @@ class PiSession:
     tokens_output: int | None = None
     tokens_cache_read: int | None = None
     tokens_cache_write: int | None = None
-    # ``(provider, USD)`` summed over the assistant messages that recorded a cost.
+    # Cost of the assistant messages that recorded one, by UTC month ('' when undated), provider and model;
+    # and by provider.
+    cost_lines: tuple[CostLine, ...] = ()
     cost_by_provider: tuple[tuple[str, float], ...] = ()
 
 
@@ -122,6 +126,13 @@ def _message_cost(message: dict) -> float | None:
     return cost if isinstance(cost, (int, float)) else None
 
 
+def _month(stamp) -> str:
+    try:
+        return billing.month_of_iso(stamp) if isinstance(stamp, str) else ''
+    except ValueError:
+        return ''
+
+
 def _add_usage(totals: dict, message: dict) -> None:
     usage = message.get('usage')
     if not isinstance(usage, dict):
@@ -140,7 +151,7 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     header, model = {}, (None, None)
     events, diagnostics, counts = [], [], Counter()
     messages, last_time = 0, ''
-    totals, providers, model_ids, costs = {}, set(), set(), defaultdict(float)
+    totals, providers, model_ids, costs = {}, set(), set(), []
     for position, line in enumerate(lines, 1):
         try:
             row = json.loads(line)
@@ -164,7 +175,8 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
                     providers.add(row['message']['provider'])
                     model = (model[0] or row['message']['provider'], model[1] or row['message'].get('model') or None)
                     if _message_cost(row['message']) is not None:
-                        costs[row['message']['provider']] += _message_cost(row['message'])
+                        costs.append(CostLine(_month(time), row['message']['provider'],
+                                              str(row['message'].get('model') or ''), _message_cost(row['message'])))
                 if isinstance(row['message'].get('model'), str) and row['message']['model']:
                     model_ids.add(row['message']['model'])
             found = _message_events(position, row['message'], time, counts)
@@ -185,5 +197,5 @@ def parse(raw: bytes, fallback_id: str) -> PiSession:
     return PiSession(str(header.get('id') or fallback_id), str(header.get('cwd') or ''),
                      ' '.join(title.split())[:TITLE_CHARS], str(header.get('timestamp') or ''), last_time,
                      *model, messages, tuple(events), tuple(diagnostics), len(lines), tuple(sorted(providers)), tuple(sorted(model_ids)),
-                     cost_by_provider=tuple((name, round(cost, COST_DECIMALS)) for name, cost in sorted(costs.items())),
+                     cost_lines=billing.group(costs), cost_by_provider=billing.by_provider(costs),
                      **{name: round(value, COST_DECIMALS) if name == 'cost_usd' else value for name, value in totals.items()})

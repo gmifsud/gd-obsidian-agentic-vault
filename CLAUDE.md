@@ -36,7 +36,8 @@ Before creating or editing a file under `vault/`, ask the Engine: `backend/vault
 - **Agent instructions inside the Vault:** `@vault/CLAUDE.md`, `@vault/SOUL.md`, `@vault/AGENT_INSTRUCTIONS.md`, ledger `@vault/MEMORY.md`
 - **Engine (Python):**
   - `@backend/vault_layout.py` — loads the layout; Zone, write permission, MOC lookup
-  - `@backend/vault_manager.py` — CLI: `may-write`, `inject-template`, `auto-update-moc`, `validate`, `vault-status`, `catalogue-copilot`
+  - `@backend/vault_manager.py` — CLI: `may-write`, `inject-template`, `auto-update-moc`, `validate`, `vault-status`, `catalogue-copilot`, `spend`
+  - `@backend/billing.py` — which bill a provider + model lands on; monthly spend by account
   - `@backend/query.py` — CLI: `compact`, `heartbeat`, `embed`, `search`
   - `@backend/session_catalogue.py` — catalogues harness conversations into `vault/35_Sessions/`
   - `@backend/architect_generator.py` — generates a new Vault from the Blueprint

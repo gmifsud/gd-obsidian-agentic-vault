@@ -57,6 +57,8 @@ class SessionRecord:
     tokens_cache_write: int | None = None
     # ``(provider, USD)`` summed per record that served it; empty when the store records no per-record cost.
     cost_by_provider: tuple[tuple[str, float], ...] = ()
+    # ``(billing account, USD)``; see ``billing.account`` for which bill a provider and model land on.
+    cost_by_account: tuple[tuple[str, float], ...] = ()
 
     @property
     def source_key(self) -> str:
@@ -773,12 +775,14 @@ def discover_copilot_sessions(base_path: Path | str) -> list[SessionRecord]:
 
 def _native_record(provider: str, store: Path, source, **fields) -> SessionRecord:
     """Build a record whose key equals the Sessions page identity for the same store and session."""
+    import billing
     from session_browsing import served_model
     usage = {name: getattr(source, name) for name in USAGE_FIELDS}
     model_provider, model = served_model(source)
     return SessionRecord(provider=provider, session_id=source.session_id, source_path=store.as_posix(),
                          source_scope=os.path.normcase(str(store.resolve())), model=model,
-                         model_provider=model_provider, cost_by_provider=source.cost_by_provider, **usage, **fields)
+                         model_provider=model_provider, cost_by_provider=source.cost_by_provider,
+                         cost_by_account=billing.by_account(source.cost_lines), **usage, **fields)
 
 
 def discover_opencode_sessions(base_path: Path | str) -> list[SessionRecord]:

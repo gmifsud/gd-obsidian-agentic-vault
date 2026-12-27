@@ -179,12 +179,12 @@ def _source_fields(rec: SessionRecord) -> dict:
             'model': rec.model, 'started_at': rec.started_at, 'last_modified': rec.last_modified,
             'message_count': rec.message_count, 'size_bytes': rec.size_bytes,
             'model_provider': rec.model_provider, **{name: getattr(rec, name) for name in USAGE_FIELDS},
-            'cost_by_provider': _cost_by_provider_text(rec)}
+            'cost_by_provider': _cost_text(rec.cost_by_provider), 'cost_by_account': _cost_text(rec.cost_by_account)}
 
 
-def _cost_by_provider_text(rec: SessionRecord) -> str:
+def _cost_text(pairs) -> str:
     """One scalar, like ``model_provider``: owned frontmatter fields must stay scalar to be refreshable."""
-    return ", ".join(f"{provider} {cost}" for provider, cost in rec.cost_by_provider)
+    return ", ".join(f"{name} {cost}" for name, cost in pairs)
 
 
 def _frontmatter(path: Path) -> dict:
@@ -250,7 +250,8 @@ def _record_note_text(rec: SessionRecord) -> str:
         f"- **Source:** `{rec.source_path}`{model_line}\n"
         f"- **Tokens:** {token_text}\n"
         f"- **Cost (USD):** {cost_text}\n"
-        + (f"- **Cost by provider (USD):** {_cost_by_provider_text(rec)}\n" if rec.cost_by_provider else "")
+        + (f"- **Cost by provider (USD):** {_cost_text(rec.cost_by_provider)}\n" if rec.cost_by_provider else "")
+        + (f"- **Cost by billing account (USD):** {_cost_text(rec.cost_by_account)}\n" if rec.cost_by_account else "")
     )
 
 

@@ -448,6 +448,29 @@ def catalogue_sessions(
 
 
 @app.command()
+def spend(
+    month: str = typer.Option(None, '--month', help='UTC month as YYYY-MM; all months when omitted.'),
+    as_json: bool = typer.Option(False, '--json', help='Print the report as JSON.'),
+):
+    """Harness-recorded cost by UTC month and billing account (opencode, Pi, Kilo CLI)."""
+    import billing
+    import session_browsing
+    report = billing.spend(session_browsing.stores(), month=month)
+    if as_json:
+        sys.stdout.write(json.dumps(report) + '\n')
+        return
+    table = Table(title='Spend by billing account (harness-recorded USD)')
+    for column in ('Month', 'Account', 'USD', 'Sources'):
+        table.add_column(column, justify='right' if column == 'USD' else 'left')
+    for row in report['rows']:
+        sources = ', '.join(f'{label} {cost:.2f}' for label, cost in row['sources'].items())
+        table.add_row(row['month'] or 'undated', row['account'], f"{row['cost_usd']:.2f}", sources)
+    Console().print(table)
+    if report['unavailable']:
+        Console().print('Unavailable stores: ' + ', '.join(report['unavailable']))
+
+
+@app.command()
 def prepare_session(
     provider: str, session_id: str,
     source_key: str = typer.Option(None, '--source-key'),

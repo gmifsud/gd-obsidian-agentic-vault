@@ -13,6 +13,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 import json
 
+import billing
+from billing import CostLine
 from session_replay import Event, json_text
 from vault_io import digest
 
@@ -56,7 +58,9 @@ class OpencodeHeader:
     tokens_output: int | None = None
     tokens_cache_read: int | None = None
     tokens_cache_write: int | None = None
-    # ``(provider, USD)`` summed over the assistant records that recorded a cost; may differ from ``cost_usd``.
+    # Cost of the assistant records that recorded one, by UTC month, provider and model; and by provider.
+    # Their sum may differ slightly from ``cost_usd``.
+    cost_lines: tuple[CostLine, ...] = ()
     cost_by_provider: tuple[tuple[str, float], ...] = ()
 
 
@@ -96,12 +100,14 @@ def list_sessions(db) -> list[OpencodeHeader]:
         if isinstance(model_id, str) and model_id:
             model_ids[session_id].add(model_id)
     costs = defaultdict(list)
-    for session_id, provider, cost in db.execute(
-            "SELECT session_id, json_extract(data, '$.model.providerID') p, sum(json_extract(data, '$.cost')) "
+    for session_id, created, provider, model_id, cost in db.execute(
+            "SELECT session_id, time_created, json_extract(data, '$.model.providerID'), "
+            "coalesce(json_extract(data, '$.model.id'), ''), json_extract(data, '$.cost') "
             "FROM session_message WHERE type='assistant' AND json_valid(data) "
-            "AND json_type(data, '$.cost') IN ('integer', 'real') GROUP BY session_id, p ORDER BY session_id, p"):
-        if isinstance(provider, str) and provider:
-            costs[session_id].append((provider, round(cost, COST_DECIMALS)))
+            "AND json_type(data, '$.cost') IN ('integer', 'real')"):
+        if isinstance(provider, str) and provider and isinstance(created, (int, float)):
+            costs[session_id].append(CostLine(billing.month_of_ms(created), provider, str(model_id), cost))
+    lines = {session_id: billing.group(found) for session_id, found in costs.items()}
     rows = db.execute(
         'SELECT s.id, s.title, s.slug, s.directory, s.time_created, s.time_updated, s.model, '
         f'(SELECT count(*) FROM session_message m WHERE m.session_id=s.id AND m.{NOT_STATE_MARKER}), '
@@ -110,7 +116,8 @@ def list_sessions(db) -> list[OpencodeHeader]:
     return [OpencodeHeader(str(session_id), str(title or slug or ''), str(directory or ''), created, updated,
                            count, *_model(model), tuple(sorted(providers[session_id])),
                            tuple(sorted(model_ids[session_id])), None if cost is None else round(cost, COST_DECIMALS), *tokens,
-                           cost_by_provider=tuple(costs[session_id]))
+                           cost_lines=lines.get(session_id, ()),
+                           cost_by_provider=billing.by_provider(lines.get(session_id, ())))
             for session_id, title, slug, directory, created, updated, model, count, cost, *tokens in rows]
 
 
