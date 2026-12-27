@@ -16,6 +16,8 @@ SORT file.name ASC
 ```
 
 ## Static Agent Index
+- [[opencode - Phase 1 response review]] | topic: Phase 1 response review
+
 - [[opencode - Optimizing Opus 5.6 Prompt for Trading Platform Architecture]] | topic: Optimizing Opus 5.6 Prompt for Trading Platform Architecture
 
 - [[opencode - Allow chore update local app config defaults as a valid script input]] | topic: Allow `chore: update local app config defaults` as a valid script input
