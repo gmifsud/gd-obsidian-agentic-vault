@@ -122,8 +122,10 @@ Implemented on branch `feat/session-usage-fields` on 2026-12-24.
 - **Notes.** A catalogue note in `35_Sessions/` records the fields in frontmatter and shows them in the body. Unknown usage is `null` in frontmatter and "unknown" in the body. A refresh adds the fields to an existing note and keeps the authored text.
 - **Other harnesses.** Claude Code, Codex, Cursor, Gemini, Kilo and Copilot notes report usage as unknown. Reading tokens from those stores is not part of this slice.
 - **Read-only run against the live stores.** 336 records, all matching the Sessions page. opencode records 64.98 USD for seven sessions served directly by Anthropic and 34.36 USD for 106 served by the Kilo gateway. The figures are opencode's own estimates over all stored history. They are not Anthropic's billed amounts.
+- **The 64.98 USD is a real charge.** All 64.98 USD came from one session (15 December 2026); the other six had a recorded cost of 0. All 39 of its assistant records were `anthropic / claude-fable-5-2`. The catalogue first showed `gpt-6.2-sol`, which was the session's last selected model and served nothing; fixed in `f01c13a`. Gregory confirmed on 2026-12-27 that the session was charged to the API credit, so opencode's `anthropic` provider uses an API key and its costs count against the credit.
+- **Rerun on 2026-12-27.** Nine opencode sessions are now served by Anthropic, totalling 92.46 USD. One of them, 8.32 USD, also used the Kilo gateway. The session totals cannot divide that cost between Anthropic and Kilo; the per-record `cost` in each assistant record could.
 - **Empty sessions.** Gregory decided on 2026-12-24 that a session with no conversation gets no note. The catalogue counts such sessions as `empty_count`.
-- **Not run.** The catalogue has not been run against the pilot Vault.
+- **Catalogue runs.** The catalogue has run against the pilot Vault `VauM/`; the latest run, after the model fix, updated nine notes.
 - **Tests.** Eight new backend tests pass. The baseline failures are unchanged.
 
 ## References and approval
